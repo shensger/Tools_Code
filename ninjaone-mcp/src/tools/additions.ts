@@ -67,7 +67,8 @@ function interfaceLine(n: Row): string {
   if (n["linkSpeed"] !== undefined) parts.push(`Speed: ${fmtVal(n["linkSpeed"])}`);
   if (n["status"] !== undefined) parts.push(`Status: ${fmtVal(n["status"])}`);
   if (n["interfaceType"] !== undefined) parts.push(`Type: ${fmtVal(n["interfaceType"])}`);
-  const adapter = n["adapterName"] && n["adapterName"] !== name ? ` (${n["adapterName"]})` : "";
+  const adapterName = typeof n["adapterName"] === "string" ? n["adapterName"] : "";
+  const adapter = adapterName && adapterName !== name && !/^\{[0-9A-F-]+\}$/i.test(adapterName) ? ` (${adapterName})` : "";
   return `- **${name}**${adapter} — ${parts.join(" | ")}`;
 }
 
@@ -311,16 +312,22 @@ Args:
           return jsonResult({ count: entries.length, has_more: hasMore, next_cursor: nextCursor, usage: entries });
         }
         const lines = [`# Backup Usage (${entries.length}${hasMore ? "+" : ""} devices)`, ""];
+        // Each row is a device record with usage under references.backupUsage (sizes in bytes).
+        let noData = 0;
         for (const e of entries) {
           const ref = (e["references"] && typeof e["references"] === "object" ? e["references"] : {}) as Row;
-          const dev = (ref["device"] && typeof ref["device"] === "object" ? ref["device"] : {}) as Row;
-          const name = dev["systemName"] ?? dev["displayName"] ?? `Device ${fmtVal(e["deviceId"])}`;
-          const sizeParts: string[] = [];
-          for (const [k, v] of Object.entries(e)) {
-            if (/size/i.test(k) && typeof v === "number") sizeParts.push(`${k}: ${bytes(v)}`);
-          }
-          lines.push(`- **${name}** (ID ${fmtVal(e["deviceId"])})${e["deleted"] ? " [deleted]" : ""} — ${sizeParts.join(" | ") || "no size data"}`);
+          const u = (ref["backupUsage"] && typeof ref["backupUsage"] === "object" ? ref["backupUsage"] : {}) as Row;
+          const name = e["systemName"] ?? e["displayName"] ?? e["dnsName"] ?? `Device ${fmtVal(e["id"] ?? e["deviceId"])}`;
+          const total = ["localTotalSize", "cloudTotalSize", "revisionsTotalSize"].reduce((s, k) => s + (Number(u[k]) || 0), 0);
+          if (!total) noData++;
+          lines.push(
+            `- **${name}** (ID ${fmtVal(e["id"] ?? e["deviceId"])}, org ${fmtVal(e["organizationId"])})${e["deleted"] ? " [deleted]" : ""} — ` +
+              (total
+                ? `Local: ${bytes(u["localTotalSize"])} | Cloud: ${bytes(u["cloudTotalSize"])} | Revisions: ${bytes(u["revisionsTotalSize"])}`
+                : "⚠ no backup data")
+          );
         }
+        if (noData) lines.splice(1, 0, `${noData} of ${entries.length} device(s) on this page have no backup data.`);
         lines.push(cursorPaginationNote(hasMore, nextCursor));
         return textResult(lines.join("\n"));
       } catch (err) {
