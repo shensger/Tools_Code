@@ -2,7 +2,7 @@
 
 An MCP (Model Context Protocol) server for **ConnectWise Manage (PSA)**. Lets Claude Desktop, Claude Code, or any MCP client search and work tickets, log time, and look up companies, contacts and configurations through the ConnectWise REST API.
 
-- **49 tools** across Service, Time, Company, Schedule, Agreement and Project modules
+- **56 tools** across Service, Time, Company, Schedule, Agreement, Project and Workflow modules
 - TypeScript, official `@modelcontextprotocol/sdk`, Zod-validated inputs
 - Runs locally over **stdio** (default) or as a local **streamable HTTP** server
 - Markdown output by default; `response_format: "json"` for raw API fields
@@ -34,6 +34,11 @@ An MCP (Model Context Protocol) server for **ConnectWise Manage (PSA)**. Lets Cl
 | Agreements | `cw_search_agreements`, `cw_get_agreement`, `cw_list_agreement_additions` | Read-only: coverage, block-hour limits, billing, line items — check before logging time |
 | Projects | `cw_search_projects`, `cw_get_project` | Projects with PM, status, budget vs actual hours, phases |
 | | `cw_search_project_tickets`, `cw_get_project_ticket`, `cw_add_project_ticket_note` | Project tasks and their notes. Log time with `cw_create_time_entry` (`charge_to_type: "ProjectTicket"`) |
+| Workflow | `cw_my_open_tickets` | Open, non-child tickets for a member across all boards (owner or resource) — the Service Board view |
+| | `cw_close_ticket` | Resolution note + set status "Completed" (validated against the ticket's board first) |
+| | `cw_log_time_split` | Log one block of work, auto-split into Regular / After Hours at 6 PM local (and back to Regular at 6 AM); `dry_run` to preview |
+| | `cw_list_ticket_tasks`, `cw_add_ticket_task`, `cw_update_ticket_task` | Ticket checklist tasks — add, complete with resolution, reopen |
+| | `cw_list_ticket_documents` | Attachments / documents on a ticket |
 
 ## Setup
 
@@ -90,6 +95,9 @@ claude mcp add connectwise -e CW_SITE=api-na.myconnectwise.net -e CW_COMPANY_ID=
 | `CW_CLIENT_ID` | yes | Developer clientId GUID |
 | `CW_CODEBASE` | no | Default `v4_6_release`. Older on-prem may need e.g. `v2020_3` |
 | `CW_API_VERSION` | no | Accept-header version, default `2025.1` |
+| `CW_DEFAULT_MEMBER` | no | Member identifier used by `cw_my_open_tickets` / `cw_log_time_split` when none is passed |
+| `CW_TIMEZONE` | no | IANA zone for the after-hours split, default `America/Los_Angeles` |
+| `CW_REGULAR_WORK_TYPE` / `CW_AFTER_HOURS_WORK_TYPE` | no | Work type names for the split, default `Regular` / `After Hours` |
 | `TRANSPORT` | no | `stdio` (default) or `http` |
 | `PORT` | no | HTTP port (default 3000, binds 127.0.0.1 only) |
 

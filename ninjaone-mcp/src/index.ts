@@ -27,12 +27,13 @@ import { registerScriptTools } from "./tools/scripts.js";
 import { registerTicketTools } from "./tools/tickets.js";
 import { registerQueryTools } from "./tools/queries.js";
 import { registerExtraTools } from "./tools/extras.js";
+import { registerAdditionTools } from "./tools/additions.js";
 
 // ─── Server Setup ─────────────────────────────────────────────────────────────
 
 const server = new McpServer({
   name: "ninjaone-mcp-server",
-  version: "1.2.0",
+  version: "1.3.0",
 });
 
 // Register all tool domains
@@ -48,6 +49,7 @@ registerScriptTools(server);
 registerTicketTools(server);
 registerQueryTools(server);
 registerExtraTools(server);
+registerAdditionTools(server);
 
 // ─── Entry Point ──────────────────────────────────────────────────────────────
 

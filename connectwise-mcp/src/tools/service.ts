@@ -26,7 +26,7 @@ import type { Board, BoardStatus, BoardType, Configuration, Priority, Ticket, Ti
 /* Renderers                                                           */
 /* ------------------------------------------------------------------ */
 
-function ticketLine(t: Ticket): string {
+export function ticketLine(t: Ticket): string {
   return `- **#${t.id}** ${t.summary} — ${t.status?.name ?? "?"} | ${t.company?.name ?? "?"} | ${t.board?.name ?? "?"} | pri: ${t.priority?.name ?? "?"} | owner: ${t.owner?.identifier ?? t.owner?.name ?? "unassigned"} | entered ${when(t.dateEntered)}`;
 }
 
