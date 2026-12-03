@@ -18,10 +18,11 @@ export function registerScriptTools(server: McpServer): void {
       title: "List Runnable Scripts & Actions For A Device",
       description: `List the scripts and built-in actions that can actually be run on a specific device.
 
-NinjaOne doesn't expose a single global script library over the API — what's runnable depends on
-the device's OS and the scripts assigned to it — so this is the one place to look up a valid
+What's runnable depends on the device's OS and the scripts assigned to it, so this is the place to
+confirm a valid
 "id" (custom script) or "uid" (built-in action) before calling ninjaone_run_script_or_action.
 Always call this first if you don't already know the script/action identifier for this device.
+(To browse the whole Automation Library by name, use ninjaone_list_automation_scripts.)
 
 Args:
   - device_id (number): The device to list options for

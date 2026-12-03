@@ -162,7 +162,7 @@ Args:
 Example: fields={"contractRenewal": "2027-03-01", "primaryContact": "Jane Doe"}`,
       inputSchema: z.object({
         organization_id: z.number().int().describe("The organization ID"),
-        fields: z.record(z.unknown()).describe("Map of custom field name to new value"),
+        fields: z.record(z.string(), z.unknown()).describe("Map of custom field name to new value"),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

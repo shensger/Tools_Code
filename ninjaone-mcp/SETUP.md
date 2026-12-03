@@ -10,7 +10,7 @@ Allow about 15 minutes, most of it creating the API app in NinjaOne.
 
 ## What you get
 
-65 tools across devices, hardware/software inventory, patching, fleet-wide queries, groups,
+81 tools across devices, hardware/software inventory, patching, fleet-wide queries, groups,
 organizations, policies, alerts, scripts/jobs and tickets. The full list is in [`README.md`](README.md).
 
 Some tools **change things**: `ninjaone_reboot_device`, `ninjaone_run_script_or_action`,

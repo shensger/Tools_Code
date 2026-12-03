@@ -4,10 +4,10 @@ A Model Context Protocol (MCP) server for the NinjaOne RMM platform. Gives AI as
 device management, monitoring, alerts, scripting/actions, patch & software management,
 organizations, policies, groups, and ticketing via the NinjaOne REST API v2.
 
-71 tools across 11 domains — see the tables below. Every tool wraps a real, verified NinjaOne
+81 tools across 12 domains — see the tables below. Every tool wraps a real, verified NinjaOne
 public API endpoint (cross-checked against NinjaOne's published OpenAPI spec); a few tools from
-an earlier version of this server called endpoints that don't actually exist (a global script
-library, a per-job status lookup, a device-alerts bulk delete) — those have been fixed or
+an earlier version of this server called endpoints that don't actually exist (a per-job status
+lookup, a device-alerts bulk delete) — those have been fixed or
 replaced with the real equivalents.
 
 ## Setup
@@ -106,6 +106,8 @@ npx @modelcontextprotocol/inspector node dist/index.js
 | `ninjaone_get_device_custom_fields` / `ninjaone_update_device_custom_fields` | Read/write custom field values |
 | `ninjaone_get_organization_custom_fields` / `ninjaone_update_organization_custom_fields` | Read/write organization-level custom fields |
 | `ninjaone_set_device_maintenance` / `ninjaone_clear_device_maintenance` | Schedule/end a maintenance window |
+| `ninjaone_get_device_network_interfaces` | IPs, MAC, gateway, DNS, link speed for one device |
+| `ninjaone_get_device_link` | NinjaOne dashboard URL for a device (for ticket notes/reports) |
 | `ninjaone_get_device_policy_overrides` / `ninjaone_clear_device_policy_overrides` | View/reset device-level policy overrides |
 
 ### Devices — patch & software management
@@ -116,6 +118,8 @@ npx @modelcontextprotocol/inspector node dist/index.js
 | `ninjaone_get_device_os_patch_installs` | OS patch install history for one device |
 | `ninjaone_get_device_software_patches` | Pending/failed/rejected 3rd-party software patches |
 | `ninjaone_get_device_software_patch_installs` | Software patch install history |
+| `ninjaone_scan_device_os_patches` / `ninjaone_scan_device_software_patches` | Trigger an immediate patch scan on a device |
+| `ninjaone_apply_device_os_patches` / `ninjaone_apply_device_software_patches` | Trigger an immediate install of the policy-**approved** patches (device may reboot per policy) |
 
 ### Fleet-wide queries
 
@@ -129,9 +133,13 @@ npx @modelcontextprotocol/inspector node dist/index.js
 | `ninjaone_query_operating_systems` | OS versions across the fleet |
 | `ninjaone_query_computer_systems` | Hardware/asset details across the fleet |
 | `ninjaone_query_logged_on_users` | Who's logged into what, fleet-wide |
+| `ninjaone_query_custom_fields` | Custom field values across many devices (e.g. BitLocker escrow, warranty) |
+| `ninjaone_query_backup_usage` | NinjaOne Backup storage usage per device |
+| `ninjaone_query_network_interfaces` | Network adapters fleet-wide; filter by IP/MAC substring |
 
-*(Patch **installation/approval** itself isn't exposed by NinjaOne's public API — that's configured
-through policies in the console, or triggered via a script. These tools cover status/reporting.)*
+*(Patch **approval** isn't exposed by NinjaOne's public API — that's configured through policies in
+the console. The scan/apply tools above trigger NinjaOne's "Run patch scan / Run patch apply" device
+actions, which install whatever the policy has already approved.)*
 
 ### Groups
 
@@ -174,6 +182,7 @@ through policies in the console, or triggered via a script. These tools cover st
 
 | Tool | Description |
 |------|-------------|
+| `ninjaone_list_automation_scripts` | List the Automation Library (find a script's ID by name) |
 | `ninjaone_get_device_scripting_options` | List scripts/actions runnable on a device |
 | `ninjaone_run_script_or_action` | Run a script or built-in action on a device |
 | `ninjaone_list_active_jobs` | List active jobs fleet-wide |

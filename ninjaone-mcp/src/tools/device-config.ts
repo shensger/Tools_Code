@@ -58,7 +58,7 @@ Args:
 Example: fields={"assetTag": "IT-0042", "warrantyExpiry": "2027-01-01"}`,
       inputSchema: z.object({
         device_id: z.number().int().describe("The device ID"),
-        fields: z.record(z.unknown()).refine((f) => Object.keys(f).length > 0, "fields must not be empty").describe("Map of field name to new value"),
+        fields: z.record(z.string(), z.unknown()).refine((f) => Object.keys(f).length > 0, "fields must not be empty").describe("Map of field name to new value"),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },

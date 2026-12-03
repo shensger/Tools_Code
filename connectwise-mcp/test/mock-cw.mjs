@@ -11,6 +11,9 @@ const timeEntries = [{ id: 9001, chargeToId: 101, chargeToType: "ServiceTicket",
 const companies = [{ id: 7, identifier: "YELLOWBRICK", name: "YellowBrick Data", status: { id: 1, name: "Active" }, city: "Chicago", state: "IL", phoneNumber: "312-555-0100", deletedFlag: false, types: [{ id: 1, name: "Client" }] }];
 const configs = [{ id: 301, name: "CHI-FW01", type: { id: 4, name: "Firewall" }, status: { id: 2, name: "Active" }, company: { id: 7, name: "YellowBrick Data" }, serialNumber: "FGT60FTK1", ipAddress: "10.10.7.1", osInfo: "FortiOS 7.4.4" }];
 
+const tasks = { 101: [{ id: 7001, ticketId: 101, notes: "Check SSL-VPN idle timeout", closedFlag: false, priority: 1 }] };
+const documents = [{ id: 8001, title: "vpn-debug.txt", fileName: "vpn-debug.txt", owner: "shensger", linkFlag: false, publicFlag: false, _info: { lastUpdated: "2025-06-02T11:00:00Z" } }];
+
 let nextId = 10000;
 const json = (res, code, body, headers = {}) => {
   res.writeHead(code, { "Content-Type": "application/json", ...headers });
@@ -43,6 +46,18 @@ createServer(async (req, res) => {
     if (req.method === "POST") { const n = { id: ++nextId, ticketId: +m[1], dateCreated: new Date().toISOString(), member: { id: 9, identifier: "api" }, ...data }; (notes[m[1]] ??= []).push(n); return json(res, 201, n); }
     return json(res, 200, notes[m[1]] ?? []);
   }
+  if ((m = p.match(/^service\/tickets\/(\d+)\/tasks$/))) {
+    if (req.method === "POST") { const t = { id: ++nextId, ticketId: +m[1], ...data }; (tasks[m[1]] ??= []).push(t); return json(res, 201, t); }
+    const list = tasks[m[1]] ?? [];
+    return json(res, 200, q.conditions === "closedFlag=false" ? list.filter((t) => !t.closedFlag) : list);
+  }
+  if ((m = p.match(/^service\/tickets\/(\d+)\/tasks\/(\d+)$/))) {
+    const t = (tasks[m[1]] ?? []).find((x) => x.id === +m[2]);
+    if (!t) return json(res, 404, { code: "NotFound", message: "Task not found" });
+    if (req.method === "PATCH") for (const op of data) t[op.path.slice(1)] = op.value;
+    return json(res, 200, t);
+  }
+  if (p === "system/documents") return json(res, 200, q.recordType === "Ticket" && q.recordId === "101" ? documents : []);
   if (p === "time/entries" && req.method === "GET") return json(res, 200, timeEntries);
   if (p === "time/entries/count") return json(res, 200, { count: timeEntries.length });
   if (p === "time/entries" && req.method === "POST") {

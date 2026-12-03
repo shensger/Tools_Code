@@ -20,8 +20,9 @@ import { registerTimeTools } from "./tools/time.js";
 import { registerScheduleTools } from "./tools/schedule.js";
 import { registerAgreementTools } from "./tools/agreement.js";
 import { registerProjectTools } from "./tools/project.js";
+import { registerWorkflowTools } from "./tools/workflow.js";
 
-const SERVER_VERSION = "1.1.0";
+const SERVER_VERSION = "1.2.0";
 
 function buildServer(): McpServer {
   const server = new McpServer({ name: "connectwise-mcp-server", version: SERVER_VERSION });
@@ -31,6 +32,7 @@ function buildServer(): McpServer {
   registerScheduleTools(server);
   registerAgreementTools(server);
   registerProjectTools(server);
+  registerWorkflowTools(server);
   return server;
 }
 
@@ -49,6 +51,10 @@ Required environment variables:
 Optional:
   CW_CODEBASE     default v4_6_release
   CW_API_VERSION  default 2025.1
+  CW_DEFAULT_MEMBER         member identifier for cw_my_open_tickets / cw_log_time_split
+  CW_TIMEZONE               IANA zone for after-hours split (default America/Los_Angeles)
+  CW_AFTER_HOURS_WORK_TYPE  work type for after-hours time (default "After Hours")
+  CW_REGULAR_WORK_TYPE      work type for regular time in cw_log_time_split (default "Regular")
   TRANSPORT       stdio (default) | http
   PORT            HTTP port when TRANSPORT=http (default 3000)
 `);
