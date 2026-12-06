@@ -2,6 +2,16 @@
 
 Scripts and tooling.
 
+## MCP servers (Claude integrations)
+
+| Folder | What it is |
+|---|---|
+| `ninjaone-mcp/` | NinjaOne RMM — 81 tools (devices, alerts, patching, scripts, policies, tickets) |
+| `connectwise-mcp/` | ConnectWise Manage PSA — 56 tools (tickets, time, companies, configurations, schedule, agreements, projects) |
+| `ninja-cw-bridge-mcp/` | NinjaOne ↔ ConnectWise — company mapping, device/configuration reconcile + sync, alert → ticket, live device context on tickets |
+| `autoelevate-mcp/` | AutoElevate elevation-request analysis (Python) |
+| `packaging/` | Builds one-click Claude Desktop extensions (`.mcpb`) for the three TypeScript servers |
+
 ## ninjaone/
 
 - `Update-NinjaADDocumentation.ps1` – run on a domain controller as a NinjaOne automation; collects AD facts (short name, functional level, Domain Admins, DCs, DNS, DHCP, schema master, RODCs, servers) and writes them into the client's "Active Directory" Documentation document via `Ninja-Property-Docs-Set`.

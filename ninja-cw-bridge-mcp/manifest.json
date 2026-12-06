@@ -1,0 +1,180 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "ninja-cw-bridge-mcp",
+  "display_name": "NinjaOne ↔ ConnectWise Bridge",
+  "version": "1.0.0",
+  "description": "Links NinjaOne and ConnectWise: company mapping, device/configuration sync, alert-to-ticket, live device context on tickets.",
+  "long_description": "Works across both systems: matches Ninja organizations to ConnectWise companies, reconciles Ninja devices against ConnectWise configurations (and fixes drift or missing assets), turns Ninja alerts into de-duplicated ConnectWise tickets with device context, and pulls live Ninja status for the devices on any ticket. Install alongside the NinjaOne and ConnectWise extensions or on its own.",
+  "author": {
+    "name": "tools_code contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shensger/tools_code"
+  },
+  "homepage": "https://github.com/shensger/tools_code/tree/main/ninja-cw-bridge-mcp",
+  "documentation": "https://github.com/shensger/tools_code/blob/main/ninja-cw-bridge-mcp/README.md",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/index.js"
+      ],
+      "env": {
+        "NINJAONE_CLIENT_ID": "${user_config.ninja_client_id}",
+        "NINJAONE_CLIENT_SECRET": "${user_config.ninja_client_secret}",
+        "NINJAONE_REGION": "${user_config.ninja_region}",
+        "CW_SITE": "${user_config.cw_site}",
+        "CW_COMPANY_ID": "${user_config.cw_company_id}",
+        "CW_PUBLIC_KEY": "${user_config.cw_public_key}",
+        "CW_PRIVATE_KEY": "${user_config.cw_private_key}",
+        "CW_CLIENT_ID": "${user_config.cw_client_id}",
+        "BRIDGE_TICKET_BOARD": "${user_config.bridge_ticket_board}",
+        "BRIDGE_TICKET_PREFIX": "${user_config.bridge_ticket_prefix}",
+        "BRIDGE_CONFIG_STATUS": "${user_config.bridge_config_status}",
+        "BRIDGE_CONFIG_TYPE_MAP": "${user_config.bridge_config_type_map}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "bridge_status",
+      "description": "Bridge Connection Check"
+    },
+    {
+      "name": "bridge_map_companies",
+      "description": "Match Ninja Orgs To ConnectWise Companies"
+    },
+    {
+      "name": "bridge_link_company",
+      "description": "Link Or Unlink A Ninja Org And CW Company"
+    },
+    {
+      "name": "bridge_list_links",
+      "description": "List Saved Company Links"
+    },
+    {
+      "name": "bridge_compare_devices",
+      "description": "Compare Ninja Devices With CW Configurations"
+    },
+    {
+      "name": "bridge_sync_configurations",
+      "description": "Sync Ninja Devices Into CW Configurations"
+    },
+    {
+      "name": "bridge_review_alerts",
+      "description": "Review Ninja Alerts Against Open CW Tickets"
+    },
+    {
+      "name": "bridge_alert_to_ticket",
+      "description": "Create CW Ticket From A Ninja Alert"
+    },
+    {
+      "name": "bridge_ticket_device_context",
+      "description": "Live Ninja Context For A CW Ticket"
+    },
+    {
+      "name": "bridge_device_tickets",
+      "description": "Open CW Tickets For A Ninja Device"
+    }
+  ],
+  "keywords": [
+    "ninjaone",
+    "connectwise",
+    "msp",
+    "psa",
+    "rmm",
+    "integration"
+  ],
+  "license": "UNLICENSED",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "user_config": {
+    "ninja_client_id": {
+      "type": "string",
+      "title": "NinjaOne Client ID",
+      "description": "From Administration > Apps > API — an 'API Services (machine-to-machine)' app with Client Credentials.",
+      "required": true
+    },
+    "ninja_client_secret": {
+      "type": "string",
+      "title": "NinjaOne Client Secret",
+      "description": "Shown once when the API app is created.",
+      "required": true,
+      "sensitive": true
+    },
+    "ninja_region": {
+      "type": "string",
+      "title": "NinjaOne region",
+      "description": "us (app.ninjarmm.com), eu or oc.",
+      "default": "us"
+    },
+    "cw_site": {
+      "type": "string",
+      "title": "ConnectWise API host",
+      "description": "api-na.myconnectwise.net, api-eu.myconnectwise.net, api-au.myconnectwise.net, or your on-prem host.",
+      "default": "api-na.myconnectwise.net"
+    },
+    "cw_company_id": {
+      "type": "string",
+      "title": "ConnectWise company ID",
+      "description": "The company ID you sign in with.",
+      "required": true
+    },
+    "cw_public_key": {
+      "type": "string",
+      "title": "API member public key",
+      "description": "System > Members > API Members > API Keys.",
+      "required": true
+    },
+    "cw_private_key": {
+      "type": "string",
+      "title": "API member private key",
+      "description": "Shown once when the key is generated.",
+      "required": true,
+      "sensitive": true
+    },
+    "cw_client_id": {
+      "type": "string",
+      "title": "ConnectWise clientId",
+      "description": "Free integration GUID from developer.connectwise.com/ClientID.",
+      "required": true
+    },
+    "bridge_ticket_board": {
+      "type": "string",
+      "title": "Board for alert tickets",
+      "description": "ConnectWise service board that bridge_alert_to_ticket uses by default, e.g. Help Desk.",
+      "default": ""
+    },
+    "bridge_ticket_prefix": {
+      "type": "string",
+      "title": "Alert ticket prefix",
+      "description": "Start of every alert ticket summary; also used to find duplicates.",
+      "default": "[NinjaOne]"
+    },
+    "bridge_config_status": {
+      "type": "string",
+      "title": "Status for new configurations (optional)",
+      "description": "ConnectWise configuration status for assets the bridge creates. Default: your CW default status.",
+      "default": ""
+    },
+    "bridge_config_type_map": {
+      "type": "string",
+      "title": "Device type map (optional)",
+      "description": "JSON mapping Ninja node classes to ConnectWise configuration types, merged over the defaults, e.g. {\"WINDOWS_WORKSTATION\":\"Managed Workstation\"}.",
+      "default": ""
+    }
+  }
+}

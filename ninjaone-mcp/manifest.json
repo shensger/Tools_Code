@@ -1,0 +1,400 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "ninjaone-mcp",
+  "display_name": "NinjaOne RMM",
+  "version": "1.3.0",
+  "description": "Devices, alerts, patching, scripts, policies, organizations and tickets in NinjaOne.",
+  "long_description": "Gives Claude access to the NinjaOne RMM public API: device inventory and health, alerts, OS and third-party patching, scripts and actions, custom fields, maintenance windows, policies, organizations and ticketing. Write actions (reboot, run script, apply patches, service control) are marked as such so Claude Desktop asks before running them.",
+  "author": {
+    "name": "tools_code contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shensger/tools_code"
+  },
+  "homepage": "https://github.com/shensger/tools_code/tree/main/ninjaone-mcp",
+  "documentation": "https://github.com/shensger/tools_code/blob/main/ninjaone-mcp/README.md",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/index.js"
+      ],
+      "env": {
+        "NINJAONE_CLIENT_ID": "${user_config.ninja_client_id}",
+        "NINJAONE_CLIENT_SECRET": "${user_config.ninja_client_secret}",
+        "NINJAONE_REGION": "${user_config.ninja_region}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "ninjaone_list_devices",
+      "description": "List Devices"
+    },
+    {
+      "name": "ninjaone_list_devices_detailed",
+      "description": "List Devices (Detailed)"
+    },
+    {
+      "name": "ninjaone_search_devices",
+      "description": "Search Devices"
+    },
+    {
+      "name": "ninjaone_get_device",
+      "description": "Get Device Details"
+    },
+    {
+      "name": "ninjaone_get_device_alerts",
+      "description": "Get Device Alerts"
+    },
+    {
+      "name": "ninjaone_get_device_activities",
+      "description": "Get Device Activity Log"
+    },
+    {
+      "name": "ninjaone_get_device_jobs",
+      "description": "Get Device Jobs"
+    },
+    {
+      "name": "ninjaone_reboot_device",
+      "description": "Reboot Device"
+    },
+    {
+      "name": "ninjaone_approve_devices",
+      "description": "Approve Or Reject Pending Devices"
+    },
+    {
+      "name": "ninjaone_get_device_services",
+      "description": "Get Device Windows Services"
+    },
+    {
+      "name": "ninjaone_control_windows_service",
+      "description": "Start/Stop/Restart Windows Service"
+    },
+    {
+      "name": "ninjaone_list_device_disks",
+      "description": "List Device Disk Drives"
+    },
+    {
+      "name": "ninjaone_list_device_volumes",
+      "description": "List Device Storage Volumes"
+    },
+    {
+      "name": "ninjaone_list_device_processors",
+      "description": "List Device Processors"
+    },
+    {
+      "name": "ninjaone_list_device_software",
+      "description": "List Software Installed On A Device"
+    },
+    {
+      "name": "ninjaone_get_last_logged_on_user",
+      "description": "Get Last Logged-On User"
+    },
+    {
+      "name": "ninjaone_get_device_custom_fields",
+      "description": "Get Device Custom Fields"
+    },
+    {
+      "name": "ninjaone_update_device_custom_fields",
+      "description": "Update Device Custom Fields"
+    },
+    {
+      "name": "ninjaone_set_device_maintenance",
+      "description": "Schedule Device Maintenance Window"
+    },
+    {
+      "name": "ninjaone_clear_device_maintenance",
+      "description": "End Device Maintenance Window"
+    },
+    {
+      "name": "ninjaone_get_device_policy_overrides",
+      "description": "Get Device Policy Overrides"
+    },
+    {
+      "name": "ninjaone_clear_device_policy_overrides",
+      "description": "Clear Device Policy Overrides"
+    },
+    {
+      "name": "ninjaone_get_device_os_patches",
+      "description": "Get Device OS Patch Status"
+    },
+    {
+      "name": "ninjaone_get_device_os_patch_installs",
+      "description": "Get Device OS Patch Install History"
+    },
+    {
+      "name": "ninjaone_get_device_software_patches",
+      "description": "Get Device Software Patch Status"
+    },
+    {
+      "name": "ninjaone_get_device_software_patch_installs",
+      "description": "Get Device Software Patch Install History"
+    },
+    {
+      "name": "ninjaone_list_groups",
+      "description": "List Device Groups"
+    },
+    {
+      "name": "ninjaone_list_group_device_ids",
+      "description": "List Devices In A Group"
+    },
+    {
+      "name": "ninjaone_list_organizations",
+      "description": "List Organizations"
+    },
+    {
+      "name": "ninjaone_list_organizations_detailed",
+      "description": "List Organizations (Detailed)"
+    },
+    {
+      "name": "ninjaone_get_organization",
+      "description": "Get Organization Details"
+    },
+    {
+      "name": "ninjaone_create_organization",
+      "description": "Create Organization"
+    },
+    {
+      "name": "ninjaone_list_organization_locations",
+      "description": "List Organization Locations"
+    },
+    {
+      "name": "ninjaone_list_locations",
+      "description": "List All Locations"
+    },
+    {
+      "name": "ninjaone_update_organization",
+      "description": "Update Organization"
+    },
+    {
+      "name": "ninjaone_create_organization_location",
+      "description": "Create Organization Location"
+    },
+    {
+      "name": "ninjaone_update_organization_location",
+      "description": "Update Organization Location"
+    },
+    {
+      "name": "ninjaone_list_policies",
+      "description": "List Policies"
+    },
+    {
+      "name": "ninjaone_create_policy",
+      "description": "Create Policy"
+    },
+    {
+      "name": "ninjaone_list_roles",
+      "description": "List Device Roles"
+    },
+    {
+      "name": "ninjaone_set_organization_policy_mappings",
+      "description": "Set Organization Policy Mappings"
+    },
+    {
+      "name": "ninjaone_list_alerts",
+      "description": "List Alerts"
+    },
+    {
+      "name": "ninjaone_reset_alert",
+      "description": "Reset Alert"
+    },
+    {
+      "name": "ninjaone_delete_alert",
+      "description": "Delete Alert Record"
+    },
+    {
+      "name": "ninjaone_reset_device_alerts",
+      "description": "Reset All Alerts On A Device"
+    },
+    {
+      "name": "ninjaone_get_device_scripting_options",
+      "description": "List Runnable Scripts & Actions For A Device"
+    },
+    {
+      "name": "ninjaone_run_script_or_action",
+      "description": "Run Script Or Action On Device"
+    },
+    {
+      "name": "ninjaone_list_active_jobs",
+      "description": "List Active Jobs (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_list_ticket_boards",
+      "description": "List Ticket Boards"
+    },
+    {
+      "name": "ninjaone_search_tickets",
+      "description": "Search Tickets On A Board"
+    },
+    {
+      "name": "ninjaone_create_ticket",
+      "description": "Create Ticket"
+    },
+    {
+      "name": "ninjaone_update_ticket",
+      "description": "Update Ticket"
+    },
+    {
+      "name": "ninjaone_get_ticket_log_entries",
+      "description": "Get Ticket Log Entries"
+    },
+    {
+      "name": "ninjaone_list_ticket_forms",
+      "description": "List Ticket Forms"
+    },
+    {
+      "name": "ninjaone_list_ticket_contacts",
+      "description": "List Ticket Contacts"
+    },
+    {
+      "name": "ninjaone_query_software",
+      "description": "Query Software Inventory (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_os_patches",
+      "description": "Query OS Patch Status (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_os_patch_installs",
+      "description": "Query OS Patch Install History (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_software_patches",
+      "description": "Query Software Patch Status (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_software_patch_installs",
+      "description": "Query Software Patch Install History (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_device_health",
+      "description": "Query Device Health Report"
+    },
+    {
+      "name": "ninjaone_query_antivirus_status",
+      "description": "Query Antivirus Status"
+    },
+    {
+      "name": "ninjaone_query_antivirus_threats",
+      "description": "Query Antivirus Threats"
+    },
+    {
+      "name": "ninjaone_query_operating_systems",
+      "description": "Query Operating Systems (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_computer_systems",
+      "description": "Query Computer Systems (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_logged_on_users",
+      "description": "Query Logged-On Users (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_get_ticket",
+      "description": "Get Ticket"
+    },
+    {
+      "name": "ninjaone_list_ticket_statuses",
+      "description": "List Ticket Statuses"
+    },
+    {
+      "name": "ninjaone_get_organization_custom_fields",
+      "description": "Get Organization Custom Fields"
+    },
+    {
+      "name": "ninjaone_update_organization_custom_fields",
+      "description": "Update Organization Custom Fields"
+    },
+    {
+      "name": "ninjaone_alert_summary",
+      "description": "Alert Summary"
+    },
+    {
+      "name": "ninjaone_scan_device_os_patches",
+      "description": "Scan For OS Patches On A Device"
+    },
+    {
+      "name": "ninjaone_apply_device_os_patches",
+      "description": "Install OS Patches On A Device"
+    },
+    {
+      "name": "ninjaone_scan_device_software_patches",
+      "description": "Scan For Software Patches On A Device"
+    },
+    {
+      "name": "ninjaone_apply_device_software_patches",
+      "description": "Install Software Patches On A Device"
+    },
+    {
+      "name": "ninjaone_get_device_network_interfaces",
+      "description": "Get Device Network Interfaces"
+    },
+    {
+      "name": "ninjaone_query_network_interfaces",
+      "description": "Query Network Interfaces (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_custom_fields",
+      "description": "Query Device Custom Field Values (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_backup_usage",
+      "description": "Query NinjaOne Backup Usage (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_list_automation_scripts",
+      "description": "List Automation Library Scripts"
+    },
+    {
+      "name": "ninjaone_get_device_link",
+      "description": "Get Device Dashboard Link"
+    }
+  ],
+  "keywords": [
+    "ninjaone",
+    "ninjarmm",
+    "rmm",
+    "msp",
+    "patching",
+    "endpoint"
+  ],
+  "license": "UNLICENSED",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "user_config": {
+    "ninja_client_id": {
+      "type": "string",
+      "title": "NinjaOne Client ID",
+      "description": "From Administration > Apps > API — an 'API Services (machine-to-machine)' app with Client Credentials.",
+      "required": true
+    },
+    "ninja_client_secret": {
+      "type": "string",
+      "title": "NinjaOne Client Secret",
+      "description": "Shown once when the API app is created.",
+      "required": true,
+      "sensitive": true
+    },
+    "ninja_region": {
+      "type": "string",
+      "title": "NinjaOne region",
+      "description": "us (app.ninjarmm.com), eu or oc.",
+      "default": "us"
+    }
+  }
+}

@@ -174,7 +174,7 @@ export function getClient(): NinjaOneClient {
   if (!_client) {
     const clientId = process.env["NINJAONE_CLIENT_ID"];
     const clientSecret = process.env["NINJAONE_CLIENT_SECRET"];
-    const region = (process.env["NINJAONE_REGION"] ?? "us") as Region;
+    const region = (process.env["NINJAONE_REGION"] || "us").trim().toLowerCase() as Region;
 
     if (!clientId || !clientSecret) {
       throw new Error(

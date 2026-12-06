@@ -11,6 +11,7 @@
  * Never log to stdout in stdio mode — use console.error.
  */
 
+import "./env-sanitize.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { loadConfig } from "./services/client.js";

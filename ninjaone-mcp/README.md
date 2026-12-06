@@ -12,6 +12,18 @@ replaced with the real equivalents.
 
 ## Setup
 
+### Option A — one-click install (Claude Desktop)
+
+1. Download `ninjaone-mcp-<version>.mcpb` (built with `node packaging/build-mcpb.mjs`; see [packaging/](../packaging)).
+2. Double-click it, or drag it into Claude Desktop → Settings → Extensions.
+3. Fill in the form (Client ID, Client Secret, region — create them in step 1 below) and enable it.
+
+You don't need Node, npm or any JSON editing. Claude Desktop runs the bundled server with its built-in Node runtime and keeps the secrets in the OS keychain. To update, install the newer `.mcpb` over the old one.
+
+### Option B — from source
+
+Follow all the steps below.
+
 > **Full install guide:** [SETUP.md](SETUP.md). **Have Claude install it for an end user:** [CLAUDE_BUILD.md](CLAUDE_BUILD.md).
 
 ### 1. Create a NinjaOne API Application

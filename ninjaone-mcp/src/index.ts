@@ -12,6 +12,7 @@
  *   NINJAONE_REGION        - API region: 'us' | 'eu' | 'oc' (default: 'us')
  */
 
+import "./env-sanitize.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
@@ -83,7 +84,7 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const region = process.env["NINJAONE_REGION"] ?? "us";
+  const region = (process.env["NINJAONE_REGION"] || "us").trim().toLowerCase();
   console.error(`NinjaOne MCP Server starting (region: ${region})...`);
 
   const transport = new StdioServerTransport();
