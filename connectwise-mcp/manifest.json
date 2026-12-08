@@ -1,0 +1,342 @@
+{
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/dist/mcpb-manifest-v0.3.schema.json",
+  "manifest_version": "0.3",
+  "name": "connectwise-manage-mcp",
+  "display_name": "ConnectWise Manage (PSA)",
+  "version": "1.2.0",
+  "description": "Tickets, notes, time entries, companies, contacts, configurations, schedules, agreements and projects.",
+  "long_description": "Gives Claude access to the ConnectWise Manage REST API: search and work service tickets, log time (with an optional after-hours split), look up companies, contacts and configurations, manage dispatch schedules, and read agreements and projects.",
+  "author": {
+    "name": "tools_code contributors"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shensger/tools_code"
+  },
+  "homepage": "https://github.com/shensger/tools_code/tree/main/connectwise-mcp",
+  "documentation": "https://github.com/shensger/tools_code/blob/main/connectwise-mcp/README.md",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/index.js"
+      ],
+      "env": {
+        "CW_SITE": "${user_config.cw_site}",
+        "CW_COMPANY_ID": "${user_config.cw_company_id}",
+        "CW_PUBLIC_KEY": "${user_config.cw_public_key}",
+        "CW_PRIVATE_KEY": "${user_config.cw_private_key}",
+        "CW_CLIENT_ID": "${user_config.cw_client_id}",
+        "CW_DEFAULT_MEMBER": "${user_config.cw_default_member}",
+        "CW_TIMEZONE": "${user_config.cw_timezone}",
+        "CW_AFTER_HOURS_WORK_TYPE": "${user_config.cw_after_hours_work_type}",
+        "CW_REGULAR_WORK_TYPE": "${user_config.cw_regular_work_type}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "cw_search_tickets",
+      "description": "Search Service Tickets"
+    },
+    {
+      "name": "cw_get_ticket",
+      "description": "Get Service Ticket"
+    },
+    {
+      "name": "cw_create_ticket",
+      "description": "Create Service Ticket"
+    },
+    {
+      "name": "cw_update_ticket",
+      "description": "Update Service Ticket"
+    },
+    {
+      "name": "cw_list_ticket_notes",
+      "description": "List Ticket Notes"
+    },
+    {
+      "name": "cw_add_ticket_note",
+      "description": "Add Ticket Note"
+    },
+    {
+      "name": "cw_list_ticket_time_entries",
+      "description": "List Ticket Time Entries"
+    },
+    {
+      "name": "cw_list_ticket_configurations",
+      "description": "List Ticket Configurations"
+    },
+    {
+      "name": "cw_attach_ticket_configuration",
+      "description": "Attach Configuration to Ticket"
+    },
+    {
+      "name": "cw_detach_ticket_configuration",
+      "description": "Detach Configuration from Ticket"
+    },
+    {
+      "name": "cw_list_boards",
+      "description": "List Service Boards"
+    },
+    {
+      "name": "cw_list_board_statuses",
+      "description": "List Board Statuses"
+    },
+    {
+      "name": "cw_list_board_types",
+      "description": "List Board Types / Subtypes / Items"
+    },
+    {
+      "name": "cw_list_priorities",
+      "description": "List Ticket Priorities"
+    },
+    {
+      "name": "cw_search_time_entries",
+      "description": "Search Time Entries"
+    },
+    {
+      "name": "cw_get_time_entry",
+      "description": "Get Time Entry"
+    },
+    {
+      "name": "cw_create_time_entry",
+      "description": "Create Time Entry"
+    },
+    {
+      "name": "cw_update_time_entry",
+      "description": "Update Time Entry"
+    },
+    {
+      "name": "cw_delete_time_entry",
+      "description": "Delete Time Entry"
+    },
+    {
+      "name": "cw_list_work_types",
+      "description": "List Work Types"
+    },
+    {
+      "name": "cw_list_work_roles",
+      "description": "List Work Roles"
+    },
+    {
+      "name": "cw_search_members",
+      "description": "Search Members"
+    },
+    {
+      "name": "cw_get_member",
+      "description": "Get Member"
+    },
+    {
+      "name": "cw_get_system_info",
+      "description": "Get ConnectWise System Info"
+    },
+    {
+      "name": "cw_search_companies",
+      "description": "Search Companies"
+    },
+    {
+      "name": "cw_get_company",
+      "description": "Get Company"
+    },
+    {
+      "name": "cw_list_company_sites",
+      "description": "List Company Sites"
+    },
+    {
+      "name": "cw_search_contacts",
+      "description": "Search Contacts"
+    },
+    {
+      "name": "cw_get_contact",
+      "description": "Get Contact"
+    },
+    {
+      "name": "cw_create_contact",
+      "description": "Create Contact"
+    },
+    {
+      "name": "cw_search_configurations",
+      "description": "Search Configurations (Assets)"
+    },
+    {
+      "name": "cw_get_configuration",
+      "description": "Get Configuration"
+    },
+    {
+      "name": "cw_create_configuration",
+      "description": "Create Configuration"
+    },
+    {
+      "name": "cw_update_configuration",
+      "description": "Update Configuration"
+    },
+    {
+      "name": "cw_list_configuration_types",
+      "description": "List Configuration Types"
+    },
+    {
+      "name": "cw_search_schedule_entries",
+      "description": "Search Schedule Entries"
+    },
+    {
+      "name": "cw_get_schedule_entry",
+      "description": "Get Schedule Entry"
+    },
+    {
+      "name": "cw_create_schedule_entry",
+      "description": "Create Schedule Entry (book a tech)"
+    },
+    {
+      "name": "cw_update_schedule_entry",
+      "description": "Update Schedule Entry"
+    },
+    {
+      "name": "cw_delete_schedule_entry",
+      "description": "Delete Schedule Entry"
+    },
+    {
+      "name": "cw_list_schedule_types",
+      "description": "List Schedule Types and Statuses"
+    },
+    {
+      "name": "cw_search_agreements",
+      "description": "Search Agreements"
+    },
+    {
+      "name": "cw_get_agreement",
+      "description": "Get Agreement"
+    },
+    {
+      "name": "cw_list_agreement_additions",
+      "description": "List Agreement Additions"
+    },
+    {
+      "name": "cw_search_projects",
+      "description": "Search Projects"
+    },
+    {
+      "name": "cw_get_project",
+      "description": "Get Project"
+    },
+    {
+      "name": "cw_search_project_tickets",
+      "description": "Search Project Tickets"
+    },
+    {
+      "name": "cw_get_project_ticket",
+      "description": "Get Project Ticket"
+    },
+    {
+      "name": "cw_add_project_ticket_note",
+      "description": "Add Project Ticket Note"
+    },
+    {
+      "name": "cw_my_open_tickets",
+      "description": "My Open Tickets"
+    },
+    {
+      "name": "cw_close_ticket",
+      "description": "Close Ticket (Resolution + Completed)"
+    },
+    {
+      "name": "cw_log_time_split",
+      "description": "Log Time (Auto-Split Regular / After Hours)"
+    },
+    {
+      "name": "cw_list_ticket_tasks",
+      "description": "List Ticket Tasks"
+    },
+    {
+      "name": "cw_add_ticket_task",
+      "description": "Add Ticket Task"
+    },
+    {
+      "name": "cw_update_ticket_task",
+      "description": "Update / Complete Ticket Task"
+    },
+    {
+      "name": "cw_list_ticket_documents",
+      "description": "List Ticket Documents / Attachments"
+    }
+  ],
+  "keywords": [
+    "connectwise",
+    "manage",
+    "psa",
+    "msp",
+    "tickets",
+    "time"
+  ],
+  "license": "UNLICENSED",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "user_config": {
+    "cw_site": {
+      "type": "string",
+      "title": "ConnectWise API host",
+      "description": "api-na.myconnectwise.net, api-eu.myconnectwise.net, api-au.myconnectwise.net, or your on-prem host.",
+      "default": "api-na.myconnectwise.net"
+    },
+    "cw_company_id": {
+      "type": "string",
+      "title": "ConnectWise company ID",
+      "description": "The company ID you sign in with.",
+      "required": true
+    },
+    "cw_public_key": {
+      "type": "string",
+      "title": "API member public key",
+      "description": "System > Members > API Members > API Keys.",
+      "required": true
+    },
+    "cw_private_key": {
+      "type": "string",
+      "title": "API member private key",
+      "description": "Shown once when the key is generated.",
+      "required": true,
+      "sensitive": true
+    },
+    "cw_client_id": {
+      "type": "string",
+      "title": "ConnectWise clientId",
+      "description": "Free integration GUID from developer.connectwise.com/ClientID.",
+      "required": true
+    },
+    "cw_default_member": {
+      "type": "string",
+      "title": "Your member identifier (optional)",
+      "description": "Your ConnectWise login, used for 'my tickets' and time logging when no member is given.",
+      "default": ""
+    },
+    "cw_timezone": {
+      "type": "string",
+      "title": "Time zone (optional)",
+      "description": "IANA zone for the after-hours time split, e.g. America/New_York. Default America/Los_Angeles.",
+      "default": ""
+    },
+    "cw_after_hours_work_type": {
+      "type": "string",
+      "title": "After-hours work type (optional)",
+      "description": "Work type for time after the cutoff. Default \"After Hours\".",
+      "default": ""
+    },
+    "cw_regular_work_type": {
+      "type": "string",
+      "title": "Regular work type (optional)",
+      "description": "Work type for time before the cutoff. Default \"Regular\".",
+      "default": ""
+    }
+  }
+}

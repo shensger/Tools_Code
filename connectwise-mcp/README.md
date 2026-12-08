@@ -42,6 +42,18 @@ An MCP (Model Context Protocol) server for **ConnectWise Manage (PSA)**. Lets Cl
 
 ## Setup
 
+### Option A — one-click install (Claude Desktop)
+
+1. Download `connectwise-manage-mcp-<version>.mcpb` (built with `node packaging/build-mcpb.mjs`; see [packaging/](../packaging)).
+2. Double-click it, or drag it into Claude Desktop → Settings → Extensions.
+3. Fill in the form (API host, company ID, public/private key, clientId, and optionally your member ID and time zone — get them in step 1 below) and enable it.
+
+You don't need Node, npm or any JSON editing. Claude Desktop runs the bundled server with its built-in Node runtime and keeps the secrets in the OS keychain. To update, install the newer `.mcpb` over the old one.
+
+### Option B — from source
+
+Follow all the steps below.
+
 ### 1. ConnectWise credentials
 
 1. **API member keys** — in ConnectWise Manage: *System → Members → API Members* → create/select an API member with a security role that covers Service, Time, Company, Schedule, Project and Finance (agreements, inquire only) → *API Keys* tab → generate. Save the **public** and **private** key (private shows once).

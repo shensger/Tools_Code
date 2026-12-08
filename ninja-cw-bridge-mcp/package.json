@@ -1,0 +1,24 @@
+{
+  "name": "ninja-cw-bridge-mcp",
+  "version": "1.0.0",
+  "description": "MCP server that links NinjaOne RMM and ConnectWise Manage — company mapping, device-to-configuration matching and sync, alert-to-ticket, and live device context on tickets",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": { "ninja-cw-bridge-mcp": "dist/index.js" },
+  "files": ["dist", "README.md"],
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "start": "node dist/index.js",
+    "test": "npm run build && node test/smoke.mjs",
+    "clean": "rm -rf dist"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
