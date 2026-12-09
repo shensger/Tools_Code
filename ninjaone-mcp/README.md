@@ -68,7 +68,7 @@ Add this to your local MCP server configuration:
 |----------|----------|--------------|
 | `NINJAONE_CLIENT_ID` | Yes | OAuth 2.0 Client ID |
 | `NINJAONE_CLIENT_SECRET` | Yes | OAuth 2.0 Client Secret |
-| `NINJAONE_REGION` | No | `us` (default), `eu`, or `oc` — NinjaOne has no separate Canada region; Canadian tenants are hosted on `us` or `eu` |
+| `NINJAONE_REGION` | No | `us` (default), `eu`, `oc`, `us2`, `ca` or `fed` — match the host you sign in at |
 
 ### Build
 
@@ -84,6 +84,8 @@ npx @modelcontextprotocol/inspector node dist/index.js
 ```
 
 ## Tools
+
+124 tools in total.
 
 ### Devices — core
 
@@ -211,6 +213,84 @@ actions, which install whatever the policy has already approved.)*
 | `ninjaone_get_ticket` | Get one ticket by ID (no board search needed) |
 | `ninjaone_list_ticket_statuses` | Valid ticket statuses and IDs, for use with `ninjaone_update_ticket` |
 
+### Fleet reports (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_query_disks` | Query Physical Disks (Fleet-Wide) |
+| `ninjaone_query_volumes` | Query Disk Volumes (Fleet-Wide) |
+| `ninjaone_query_processors` | Query Processors (Fleet-Wide) |
+| `ninjaone_query_raid_controllers` | Query RAID Controllers (Fleet-Wide) |
+| `ninjaone_query_raid_drives` | Query RAID Physical Drives (Fleet-Wide) |
+| `ninjaone_query_windows_services` | Query Windows Services (Fleet-Wide) |
+| `ninjaone_query_policy_overrides` | Query Device Policy Overrides (Fleet-Wide) |
+| `ninjaone_query_scoped_custom_fields` | Query Custom Field Values By Scope |
+| `ninjaone_query_backup_jobs` | Query Backup Jobs (Fleet-Wide) |
+| `ninjaone_query_backup_integrity_checks` | Query Backup Integrity Check Jobs |
+
+### Users, audit & system (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_list_users` | List NinjaOne Users |
+| `ninjaone_get_user` | Get Technician Or End User |
+| `ninjaone_list_user_roles` | List User Roles |
+| `ninjaone_list_contacts` | List Contacts |
+| `ninjaone_list_activities` | List Activities (Fleet-Wide) |
+| `ninjaone_list_scheduled_tasks` | List Scheduled Tasks |
+| `ninjaone_list_notification_channels` | List Notification Channels |
+| `ninjaone_list_vulnerability_scan_groups` | List Vulnerability Scan Groups |
+| `ninjaone_get_device_geolocation_history` | Get Device Geolocation History |
+
+### Device actions & installers (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_decommission_device` | Decommission Device |
+| `ninjaone_set_device_owner` | Set Or Remove Device Owner |
+| `ninjaone_configure_windows_service` | Configure Windows Service Startup |
+| `ninjaone_set_device_tags` | Set Device Asset Tags |
+| `ninjaone_list_tags` | List Asset Tags |
+| `ninjaone_generate_installer` | Generate Agent Installer |
+
+### Ticketing additions (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_add_ticket_comment` | Add Ticket Comment |
+| `ninjaone_get_ticket_form` | Get Ticket Form |
+| `ninjaone_list_ticket_attributes` | List Ticket Attributes |
+
+### Custom fields — location & global (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_get_location_custom_fields` | Get Location Custom Fields |
+| `ninjaone_update_location_custom_fields` | Update Location Custom Fields |
+| `ninjaone_get_global_custom_fields` | Get Global Custom Fields |
+| `ninjaone_update_global_custom_fields` | Update Global Custom Fields |
+
+### Documentation — KB, documents, checklists (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_list_kb_articles` | List Knowledge Base Articles |
+| `ninjaone_get_kb_article` | Get Knowledge Base Article |
+| `ninjaone_get_kb_folder` | Browse Knowledge Base Folder |
+| `ninjaone_list_organization_documents` | List Organization Documents |
+| `ninjaone_list_document_templates` | List Document Templates |
+| `ninjaone_list_organization_checklists` | List Organization Checklists |
+| `ninjaone_get_organization_checklist` | Get Organization Checklist |
+
+### Assets — licenses & unmanaged devices (v1.4.0)
+
+| Tool | Description |
+|------|-------------|
+| `ninjaone_list_software_licenses` | List Software Licenses |
+| `ninjaone_get_software_license_assignments` | Get Software License Assignments |
+| `ninjaone_create_unmanaged_device` | Create Unmanaged Device |
+| `ninjaone_decommission_unmanaged_device` | Decommission Unmanaged Device |
+
 ## API Regions
 
 | Region | Base URL |
@@ -218,6 +298,9 @@ actions, which install whatever the policy has already approved.)*
 | `us` | `https://app.ninjarmm.com` |
 | `eu` | `https://eu.ninjarmm.com` |
 | `oc` | `https://oc.ninjarmm.com` |
+| `us2` | `https://us2.ninjarmm.com` |
+| `ca` | `https://ca.ninjarmm.com` |
+| `fed` | `https://fed.ninjarmm.com` |
 
 ## Notes
 

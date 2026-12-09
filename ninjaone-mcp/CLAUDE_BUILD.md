@@ -15,7 +15,7 @@ Everything below is addressed to Claude.
 ## Your task
 
 Install the NinjaOne MCP server from `shensger/tools_code` (folder `ninjaone-mcp`) on this computer
-and register it in the user's Claude Desktop config so its 65 `ninjaone_*` tools load.
+and register it in the user's Claude Desktop config so its 124 `ninjaone_*` tools load.
 The human-readable version of these steps is `SETUP.md` in the same folder; use it for detail
 and troubleshooting.
 
@@ -53,7 +53,7 @@ shell so PATH updates.
 Ask for these in a single message:
 
 1. **NinjaOne region** — the host they sign in at: `app.ninjarmm.com` → `us`, `eu.ninjarmm.com` →
-   `eu`, `oc.ninjarmm.com` → `oc`.
+   `eu`, `oc.ninjarmm.com` → `oc`, `us2.ninjarmm.com` → `us2`, `ca.ninjarmm.com` → `ca`, `fed.ninjarmm.com` → `fed`.
 2. **Client ID and Client Secret** of a NinjaOne API app. If they don't have one, walk them through
    `SETUP.md` section 2. The essentials: **Administration > Apps > API > Client App IDs > Add**,
    platform **API Services (machine-to-machine)**, scopes **Monitoring + Management + Control**
@@ -112,7 +112,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST "https://<region-host>/ws/oauth
   --data-urlencode "scope=monitoring management control"
 ```
 
-`<region-host>` is `app.ninjarmm.com`, `eu.ninjarmm.com` or `oc.ninjarmm.com`.
+`<region-host>` is `app.ninjarmm.com`, `eu.ninjarmm.com`, `oc.ninjarmm.com`, `us2.ninjarmm.com`, `ca.ninjarmm.com` or `fed.ninjarmm.com`.
 
 - 200 / token returned → continue.
 - 401 / `invalid_client` → wrong ID/secret or wrong region; ask the user to re-check.

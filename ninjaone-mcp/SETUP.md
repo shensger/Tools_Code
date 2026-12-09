@@ -64,6 +64,9 @@ Also note the **region** from the URL you sign in at:
 | `app.ninjarmm.com` | `us` |
 | `eu.ninjarmm.com` | `eu` |
 | `oc.ninjarmm.com` | `oc` |
+| `us2.ninjarmm.com` | `us2` |
+| `ca.ninjarmm.com` | `ca` |
+| `fed.ninjarmm.com` | `fed` |
 
 ---
 

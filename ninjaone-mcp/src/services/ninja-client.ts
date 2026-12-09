@@ -160,6 +160,23 @@ export class NinjaOneClient {
     return resp.data;
   }
 
+  /**
+   * multipart/form-data POST. Object values are sent as application/json parts
+   * (NinjaOne's ticket comment endpoint expects a JSON "comment" part).
+   */
+  async postMultipart<T>(path: string, parts: Record<string, unknown>): Promise<T> {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(parts)) {
+      if (v === undefined || v === null) continue;
+      if (typeof v === "object") form.append(k, new Blob([JSON.stringify(v)], { type: "application/json" }));
+      else form.append(k, String(v));
+    }
+    const resp = await this.http.post<T>(`${API_BASE_PATH}${path}`, form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return resp.data;
+  }
+
   async delete<T>(path: string, params?: Record<string, unknown>): Promise<T> {
     const resp = await this.http.delete<T>(`${API_BASE_PATH}${path}`, { params });
     return resp.data;
@@ -183,7 +200,7 @@ export function getClient(): NinjaOneClient {
     }
 
     if (!(region in REGIONS)) {
-      throw new Error(`Invalid NINJAONE_REGION '${region}'. Must be one of: us, eu, oc`);
+      throw new Error(`Invalid NINJAONE_REGION '${region}'. Must be one of: ${Object.keys(REGIONS).join(", ")}`);
     }
 
     _client = new NinjaOneClient(clientId, clientSecret, region);

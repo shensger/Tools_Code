@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "ninjaone-mcp",
   "display_name": "NinjaOne RMM",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Devices, alerts, patching, scripts, policies, organizations and tickets in NinjaOne.",
   "long_description": "Gives Claude access to the NinjaOne RMM public API: device inventory and health, alerts, OS and third-party patching, scripts and actions, custom fields, maintenance windows, policies, organizations and ticketing. Write actions (reboot, run script, apply patches, service control) are marked as such so Claude Desktop asks before running them.",
   "author": {
@@ -355,6 +355,178 @@
     {
       "name": "ninjaone_get_device_link",
       "description": "Get Device Dashboard Link"
+    },
+    {
+      "name": "ninjaone_query_disks",
+      "description": "Query Physical Disks (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_volumes",
+      "description": "Query Disk Volumes (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_processors",
+      "description": "Query Processors (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_raid_controllers",
+      "description": "Query RAID Controllers (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_raid_drives",
+      "description": "Query RAID Physical Drives (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_windows_services",
+      "description": "Query Windows Services (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_policy_overrides",
+      "description": "Query Device Policy Overrides (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_backup_jobs",
+      "description": "Query Backup Jobs (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_query_backup_integrity_checks",
+      "description": "Query Backup Integrity Check Jobs"
+    },
+    {
+      "name": "ninjaone_query_scoped_custom_fields",
+      "description": "Query Custom Field Values By Scope"
+    },
+    {
+      "name": "ninjaone_list_users",
+      "description": "List NinjaOne Users"
+    },
+    {
+      "name": "ninjaone_get_user",
+      "description": "Get Technician Or End User"
+    },
+    {
+      "name": "ninjaone_list_user_roles",
+      "description": "List User Roles"
+    },
+    {
+      "name": "ninjaone_list_contacts",
+      "description": "List Contacts"
+    },
+    {
+      "name": "ninjaone_list_activities",
+      "description": "List Activities (Fleet-Wide)"
+    },
+    {
+      "name": "ninjaone_list_scheduled_tasks",
+      "description": "List Scheduled Tasks"
+    },
+    {
+      "name": "ninjaone_list_notification_channels",
+      "description": "List Notification Channels"
+    },
+    {
+      "name": "ninjaone_list_vulnerability_scan_groups",
+      "description": "List Vulnerability Scan Groups"
+    },
+    {
+      "name": "ninjaone_list_ticket_attributes",
+      "description": "List Ticket Attributes"
+    },
+    {
+      "name": "ninjaone_list_tags",
+      "description": "List Asset Tags"
+    },
+    {
+      "name": "ninjaone_get_device_geolocation_history",
+      "description": "Get Device Geolocation History"
+    },
+    {
+      "name": "ninjaone_decommission_device",
+      "description": "Decommission Device"
+    },
+    {
+      "name": "ninjaone_set_device_owner",
+      "description": "Set Or Remove Device Owner"
+    },
+    {
+      "name": "ninjaone_configure_windows_service",
+      "description": "Configure Windows Service Startup"
+    },
+    {
+      "name": "ninjaone_set_device_tags",
+      "description": "Set Device Asset Tags"
+    },
+    {
+      "name": "ninjaone_generate_installer",
+      "description": "Generate Agent Installer"
+    },
+    {
+      "name": "ninjaone_add_ticket_comment",
+      "description": "Add Ticket Comment"
+    },
+    {
+      "name": "ninjaone_get_ticket_form",
+      "description": "Get Ticket Form"
+    },
+    {
+      "name": "ninjaone_get_location_custom_fields",
+      "description": "Get Location Custom Fields"
+    },
+    {
+      "name": "ninjaone_update_location_custom_fields",
+      "description": "Update Location Custom Fields"
+    },
+    {
+      "name": "ninjaone_get_global_custom_fields",
+      "description": "Get Global Custom Fields"
+    },
+    {
+      "name": "ninjaone_update_global_custom_fields",
+      "description": "Update Global Custom Fields"
+    },
+    {
+      "name": "ninjaone_list_kb_articles",
+      "description": "List Knowledge Base Articles"
+    },
+    {
+      "name": "ninjaone_get_kb_article",
+      "description": "Get Knowledge Base Article"
+    },
+    {
+      "name": "ninjaone_get_kb_folder",
+      "description": "Browse Knowledge Base Folder"
+    },
+    {
+      "name": "ninjaone_list_organization_documents",
+      "description": "List Organization Documents"
+    },
+    {
+      "name": "ninjaone_list_document_templates",
+      "description": "List Document Templates"
+    },
+    {
+      "name": "ninjaone_list_organization_checklists",
+      "description": "List Organization Checklists"
+    },
+    {
+      "name": "ninjaone_get_organization_checklist",
+      "description": "Get Organization Checklist"
+    },
+    {
+      "name": "ninjaone_list_software_licenses",
+      "description": "List Software Licenses"
+    },
+    {
+      "name": "ninjaone_get_software_license_assignments",
+      "description": "Get Software License Assignments"
+    },
+    {
+      "name": "ninjaone_create_unmanaged_device",
+      "description": "Create Unmanaged Device"
+    },
+    {
+      "name": "ninjaone_decommission_unmanaged_device",
+      "description": "Decommission Unmanaged Device"
     }
   ],
   "keywords": [
@@ -393,7 +565,7 @@
     "ninja_region": {
       "type": "string",
       "title": "NinjaOne region",
-      "description": "us (app.ninjarmm.com), eu or oc.",
+      "description": "us (app.ninjarmm.com), eu, oc, us2, ca or fed — the host you sign in at.",
       "default": "us"
     }
   }

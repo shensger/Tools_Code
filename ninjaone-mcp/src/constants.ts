@@ -3,6 +3,9 @@ export const REGIONS = {
   us: "https://app.ninjarmm.com",
   eu: "https://eu.ninjarmm.com",
   oc: "https://oc.ninjarmm.com",
+  us2: "https://us2.ninjarmm.com",
+  ca: "https://ca.ninjarmm.com",
+  fed: "https://fed.ninjarmm.com",
 } as const;
 
 export type Region = keyof typeof REGIONS;

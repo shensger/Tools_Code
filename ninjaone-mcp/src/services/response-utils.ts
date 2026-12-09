@@ -53,16 +53,36 @@ export function cursorPaginationNote(hasMore: boolean, nextCursor?: string): str
   return "\n> More results available" + cursor + ". Pass 'cursor' parameter to get next page.";
 }
 
+/** NinjaOne query-endpoint cursor object: { name, offset, count, expires }. */
+export interface NinjaCursor {
+  name?: string;
+  offset?: number;
+  count?: number;
+  expires?: number;
+}
+
 /**
  * Unwrap a NinjaOne cursor-paginated response, which may come back either as a
- * bare array or as `{ results: T[], cursor?: string }` depending on endpoint/version.
+ * bare array or as `{ results: T[], cursor?: string | NinjaCursor }`.
+ *
+ * The /v2/queries/* endpoints return `cursor` as an object whose `name` is the
+ * token to send back and whose `count` is the total row count. Only report a
+ * next cursor when rows remain (offset + returned < count).
  */
-export function unwrapCursorPage<T>(result: { results?: T[]; cursor?: string } | T[]): {
+export function unwrapCursorPage<T>(result: { results?: T[]; cursor?: string | NinjaCursor | null } | T[]): {
   entries: T[];
   nextCursor: string | undefined;
 } {
   if (Array.isArray(result)) return { entries: result, nextCursor: undefined };
-  return { entries: result.results ?? [], nextCursor: result.cursor };
+  const entries = result.results ?? [];
+  const c = result.cursor;
+  if (c == null) return { entries, nextCursor: undefined };
+  if (typeof c === "string") return { entries, nextCursor: c || undefined };
+  if (!c.name || entries.length === 0) return { entries, nextCursor: undefined };
+  if (typeof c.count === "number" && (c.offset ?? 0) + entries.length >= c.count) {
+    return { entries, nextCursor: undefined };
+  }
+  return { entries, nextCursor: c.name };
 }
 
 /**
