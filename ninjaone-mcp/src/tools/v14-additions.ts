@@ -35,7 +35,7 @@ import {
   ResponseFormat,
   ToolResult,
 } from "../services/response-utils.js";
-import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "../constants.js";
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE, CHARACTER_LIMIT } from "../constants.js";
 
 type Row = Record<string, unknown>;
 
@@ -98,7 +98,27 @@ function rowsMarkdown(title: string, rows: Row[], fields: Field[], footer = ""):
     lines.push(`- ${parts.join(" | ")}`);
   }
   if (footer) lines.push(footer);
-  return lines.join("\n");
+  return capText(lines.join("\n"));
+}
+
+/** Keep markdown output under the response size limit. */
+function capText(text: string): string {
+  if (text.length <= CHARACTER_LIMIT) return text;
+  return text.slice(0, CHARACTER_LIMIT) + "\n\n[Truncated — use a smaller page_size, add filters, or response_format='json'.]";
+}
+
+/** Summarize a custom-field map: populated count plus the first few name=value pairs, each shortened. */
+function fieldSummary(v: unknown, max = 8): string {
+  if (!v || typeof v !== "object") return fmtVal(v);
+  const entries = Object.entries(v as Row).filter(([, x]) => x !== null && x !== undefined && x !== "");
+  const shown = entries.slice(0, max).map(([k, x]) => {
+    let s = typeof x === "object" ? JSON.stringify(x) : String(x);
+    s = s.replace(/\s+/g, " ");
+    if (s.length > 60) s = s.slice(0, 57) + "...";
+    return `${k}=${s}`;
+  });
+  const more = entries.length > max ? ` (+${entries.length - max} more)` : "";
+  return `${entries.length} set: ${shown.join("; ")}${more}`;
 }
 
 /** Single-object detail view. */
@@ -108,11 +128,13 @@ function detailMarkdown(title: string, obj: Row, skip: string[] = []): string {
     if (skip.includes(k) || v === null || v === undefined || v === "") continue;
     if (typeof v === "object" && !Array.isArray(v)) {
       lines.push(`- **${k}**:`, "```json", JSON.stringify(v, null, 2), "```");
+    } else if (typeof v === "number" && /(Time|Date|At|Timestamp|^created|^lastRun)$/i.test(k)) {
+      lines.push(`- **${k}**: ${when(v)}`);
     } else {
       lines.push(`- **${k}**: ${fmtVal(v)}`);
     }
   }
-  return lines.join("\n");
+  return capText(lines.join("\n"));
 }
 
 /** Pull the row array out of a response that may be a bare array or wrap it in a property. */
@@ -142,6 +164,10 @@ function stripHtml(html: string): string {
     .replace(/&#39;/g, "'")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function oneLine(s: string): string {
+  return s.split(/\n+/).map((x) => x.trim()).filter(Boolean).join(" / ");
 }
 
 async function run(fn: () => Promise<ToolResult>): Promise<ToolResult> {
@@ -392,7 +418,8 @@ ${d.extraDoc ? d.extraDoc + "\n" : ""}  - page_size (number, optional): Rows per
     {
       title: "Query Custom Field Values By Scope",
       description: `Custom field values across organizations, locations, devices or end users (not just devices,
-unlike ninjaone_query_custom_fields).
+unlike ninjaone_query_custom_fields). Markdown shows a short summary per entity; pass fields=[...] to
+narrow to specific custom fields, or use response_format='json' for full values.
 
 Args:
   - scopes (string[], optional): ALL, NODE, LOCATION, ORGANIZATION, END_USER (default: all)
@@ -422,7 +449,7 @@ Args:
           rowsMarkdown("Scoped Custom Fields", entries, [
             { key: "scope", label: "Scope" },
             { key: "entityId", label: "Entity" },
-            { key: "fields", label: "Fields" },
+            { key: "fields", label: "Fields", fmt: (v) => fieldSummary(v) },
           ], cursorPaginationNote(nextCursor !== undefined, nextCursor))
         );
       })
@@ -641,7 +668,7 @@ To page back in time, pass older_than = the lowest activity ID from the previous
         }
         const ids = rows.map((r) => Number(r["id"])).filter(Number.isFinite);
         if (rows.length >= a.page_size && ids.length) lines.push(`\n> More may exist — pass older_than=${Math.min(...ids)} for the next page.`);
-        return textResult(lines.join("\n"));
+        return textResult(capText(lines.join("\n")));
       })
   );
 
@@ -771,7 +798,7 @@ Args:
           lines.push(`- ${when(p["timestamp"])} — ${fmtVal(p["latitude"])}, ${fmtVal(p["longitude"])} (https://maps.google.com/?q=${p["latitude"]},${p["longitude"]})`);
         }
         lines.push(cursorPaginationNote(nextCursor !== undefined, nextCursor));
-        return textResult(lines.join("\n"));
+        return textResult(capText(lines.join("\n")));
       })
   );
 
@@ -1211,7 +1238,7 @@ Args:
           lines.push(`- ${kind} ${fmtVal(it["name"])} (id ${fmtVal(it["id"])})`);
         }
         if (!items.length) lines.push("(empty)");
-        return textResult(lines.join("\n"));
+        return textResult(capText(lines.join("\n")));
       })
   );
 
@@ -1264,7 +1291,7 @@ Args:
           }
           lines.push("");
         }
-        return textResult(lines.join("\n"));
+        return textResult(capText(lines.join("\n")));
       })
   );
 
@@ -1383,9 +1410,9 @@ Args:
         ];
         for (const t of asRows(c["tasks"])) {
           const done = t["completed"] ? "☑" : "☐";
-          lines.push(`- ${done} ${fmtVal(t["name"])}${t["description"] ? ` — ${stripHtml(String((t["description"] as Row)?.["html"] ?? t["description"]))}` : ""}`);
+          lines.push(`- ${done} ${fmtVal(t["name"])}${t["description"] ? ` — ${oneLine(stripHtml(String((t["description"] as Row)?.["html"] ?? t["description"])))}` : ""}`);
         }
-        return textResult(lines.join("\n"));
+        return textResult(capText(lines.join("\n")));
       })
   );
 
