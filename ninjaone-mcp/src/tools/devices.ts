@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { getClient, handleApiError } from "../services/ninja-client.js";
 import { textResult, jsonResult, fmtTs, paginationNote, ResponseFormat } from "../services/response-utils.js";
+import { jobLine } from "./scripts.js";
 import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "../constants.js";
 import type { Device, DeviceActivity } from "../types.js";
 
@@ -380,7 +381,7 @@ Args:
 
         const lines = [`# Active Jobs — Device ${device_id} (${jobs.length})`, ""];
         for (const j of jobs) {
-          lines.push(`- ${String(j["jobType"] ?? j["type"] ?? "job")} — ${String(j["status"] ?? "UNKNOWN")}`);
+          lines.push(`- ${jobLine(j)}`);
         }
         return textResult(lines.join("\n"));
       } catch (err) {

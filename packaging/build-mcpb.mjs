@@ -28,7 +28,7 @@ const npx = isWin ? "npx.cmd" : "npx";
 const ninjaConfig = {
   ninja_client_id: { type: "string", title: "NinjaOne Client ID", description: "From Administration > Apps > API — an 'API Services (machine-to-machine)' app with Client Credentials.", required: true },
   ninja_client_secret: { type: "string", title: "NinjaOne Client Secret", description: "Shown once when the API app is created.", required: true, sensitive: true },
-  ninja_region: { type: "string", title: "NinjaOne region", description: "us (app.ninjarmm.com), eu or oc.", default: "us" },
+  ninja_region: { type: "string", title: "NinjaOne region", description: "us (app.ninjarmm.com), eu, oc, us2, ca or fed — the host you sign in at.", default: "us" },
 };
 const ninjaEnv = {
   NINJAONE_CLIENT_ID: "${user_config.ninja_client_id}",

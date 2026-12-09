@@ -207,7 +207,12 @@ export interface JobEntry {
   jobType?: string;
   type?: string;
   status?: string;
+  jobStatus?: string;
+  jobResult?: string;
+  sourceName?: string;
+  subject?: string;
   createTime?: number;
+  updateTime?: number;
   startTime?: number;
   endTime?: number;
   message?: string;

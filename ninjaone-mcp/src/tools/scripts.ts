@@ -9,6 +9,18 @@ const ResponseFormatSchema = z
   .default(ResponseFormat.MARKDOWN)
   .describe("Output format: 'markdown' for human-readable, 'json' for machine-readable");
 
+/** One-line job summary. The API sends jobStatus/jobResult/createTime (not status/startTime). */
+export function jobLine(j: JobEntry | Record<string, unknown>): string {
+  const r = j as Record<string, unknown>;
+  const type = String(r["jobType"] ?? r["type"] ?? "job");
+  const status = String(r["jobStatus"] ?? r["status"] ?? "UNKNOWN");
+  const result = r["jobResult"] ? ` / ${String(r["jobResult"])}` : "";
+  const started = (r["createTime"] ?? r["startTime"]) as number | undefined;
+  const name = r["sourceName"] ?? r["subject"];
+  const label = name ? ` — ${String(name)}` : "";
+  return `${type}${label} — ${status}${result} (started ${fmtTs(started)})`;
+}
+
 export function registerScriptTools(server: McpServer): void {
   // ── Get Device Scripting Options ──────────────────────────────────────────
 
@@ -166,7 +178,7 @@ Args:
 
         const lines = [`# Active Jobs (${jobs.length})`, ""];
         for (const j of jobs) {
-          lines.push(`- **Device ${j.deviceId ?? "?"}** — ${j.jobType ?? j.type ?? "job"} — ${j.status ?? "UNKNOWN"} (started ${fmtTs(j.startTime)})`);
+          lines.push(`- **Device ${j.deviceId ?? "?"}** — ${jobLine(j)}`);
         }
         return textResult(lines.join("\n"));
       } catch (err) {

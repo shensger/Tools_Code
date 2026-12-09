@@ -9,7 +9,7 @@
  * Environment variables:
  *   NINJAONE_CLIENT_ID     - OAuth 2.0 Client ID (required)
  *   NINJAONE_CLIENT_SECRET - OAuth 2.0 Client Secret (required)
- *   NINJAONE_REGION        - API region: 'us' | 'eu' | 'oc' (default: 'us')
+ *   NINJAONE_REGION        - API region: 'us' | 'eu' | 'oc' | 'us2' | 'ca' | 'fed' (default: 'us')
  */
 
 import "./env-sanitize.js";
@@ -29,12 +29,13 @@ import { registerTicketTools } from "./tools/tickets.js";
 import { registerQueryTools } from "./tools/queries.js";
 import { registerExtraTools } from "./tools/extras.js";
 import { registerAdditionTools } from "./tools/additions.js";
+import { registerV14Tools } from "./tools/v14-additions.js";
 
 // ─── Server Setup ─────────────────────────────────────────────────────────────
 
 const server = new McpServer({
   name: "ninjaone-mcp-server",
-  version: "1.3.0",
+  version: "1.4.0",
 });
 
 // Register all tool domains
@@ -51,6 +52,7 @@ registerTicketTools(server);
 registerQueryTools(server);
 registerExtraTools(server);
 registerAdditionTools(server);
+registerV14Tools(server);
 
 // ─── Entry Point ──────────────────────────────────────────────────────────────
 
