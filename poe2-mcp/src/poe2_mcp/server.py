@@ -12,6 +12,8 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+from . import auth
+from .character import CharacterClient, summarize_character
 from .ninja import CURRENCY_TYPES, NinjaClient, summarize_exchange, value_in_exalted
 from .trade import (
     TradeClient,
@@ -28,6 +30,8 @@ INSTRUCTIONS = """Path of Exile 2 helpers.
 - poe2_trade_search: search the official trade site. Returns a link to the search.
 - poe2_price_check: cheapest instant-buyout listings for one item, with a price
   recommendation in Exalted Orbs.
+- poe2_auth_login / poe2_auth_status: sign in to your Path of Exile account (once).
+- poe2_characters / poe2_character: your characters, with their gear, gems, skills and passives.
 
 Prices are for the current league. Trade results are a snapshot and change quickly.
 """
@@ -160,6 +164,61 @@ def poe2_price_check(
         "recommendation": rec,
         "cheapest_listings": rows[:5],
     }
+
+
+_character: CharacterClient | None = None
+
+
+def _character_client() -> CharacterClient:
+    global _character
+    if _character is None:
+        _character = CharacterClient()
+    return _character
+
+
+@mcp.tool()
+def poe2_auth_login() -> dict[str, Any]:
+    """Start the Path of Exile sign-in. Opens the browser; approve on pathofexile.com.
+
+    Needs POE_OAUTH_CLIENT_ID. After approval, poe2_auth_status shows signed_in: true.
+    """
+    url = auth.start_login(open_browser=True)
+    return {
+        "next": "Approve the request in the browser, then call poe2_auth_status.",
+        "url": url,
+    }
+
+
+@mcp.tool(annotations=_READ_ONLY)
+def poe2_auth_status() -> dict[str, Any]:
+    """Whether the server is signed in to your Path of Exile account, and sign-in progress."""
+    return auth.login_status()
+
+
+@mcp.tool(annotations=_READ_ONLY)
+def poe2_characters() -> list[dict[str, Any]]:
+    """List your PoE2 characters on the signed-in account."""
+    return [
+        {"name": c.get("name"), "class": c.get("class"), "level": c.get("level"), "league": c.get("league")}
+        for c in _character_client().list_characters()
+    ]
+
+
+@mcp.tool(annotations=_READ_ONLY)
+def poe2_character(name: str, include_passive_hashes: bool = False) -> dict[str, Any]:
+    """Read one of your PoE2 characters: equipped gear with mods, socketed gems,
+    skills with support gems, and the number of allocated passive nodes.
+
+    name: one of your characters (see poe2_characters).
+    include_passive_hashes: also return the raw allocated node ids (long list).
+    """
+    char = _character_client().get_character(name)
+    if char is None:
+        raise ValueError(f"no character named {name!r} on this account")
+    out = summarize_character(char)
+    if not include_passive_hashes:
+        out.pop("passive_hashes", None)
+    return out
 
 
 def main() -> None:
