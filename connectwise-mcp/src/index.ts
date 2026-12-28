@@ -23,7 +23,7 @@ import { registerAgreementTools } from "./tools/agreement.js";
 import { registerProjectTools } from "./tools/project.js";
 import { registerWorkflowTools } from "./tools/workflow.js";
 
-const SERVER_VERSION = "1.2.0";
+const SERVER_VERSION = "1.3.0";
 
 function buildServer(): McpServer {
   const server = new McpServer({ name: "connectwise-mcp-server", version: SERVER_VERSION });

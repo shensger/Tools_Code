@@ -22,6 +22,17 @@ import {
 } from "../services/format.js";
 import type { Member, SystemInfo, TimeEntry, WorkRole, WorkType } from "../types.js";
 
+/**
+ * ConnectWise stores hoursDeduct but only recalculates actualHours / hoursBilled when timeEnd changes.
+ * Nudge timeEnd back one minute and then restore it, sending hoursDeduct with both, so the hours come out right.
+ */
+export async function applyDeduct(id: number, timeEnd: string, deduct: number): Promise<TimeEntry> {
+  const end = new Date(timeEnd);
+  const iso = (d: Date) => d.toISOString().replace(/\.\d{3}Z$/, "Z");
+  await cwPatch<TimeEntry>(`time/entries/${id}`, toPatchOps({ timeEnd: iso(new Date(end.getTime() - 60_000)), hoursDeduct: deduct }));
+  return cwPatch<TimeEntry>(`time/entries/${id}`, toPatchOps({ timeEnd: iso(end), hoursDeduct: deduct }));
+}
+
 /* ------------------------------------------------------------------ */
 /* Renderers                                                           */
 /* ------------------------------------------------------------------ */
@@ -151,7 +162,10 @@ Work type and work role default to the member's defaults if omitted. Returns the
           .describe("What charge_to_id refers to"),
         time_start: z.string().describe("Start time, ISO 8601 UTC, e.g. 2025-06-05T16:00:00Z"),
         time_end: z.string().optional().describe("End time, ISO 8601 UTC. Provide this or actual_hours."),
-        actual_hours: z.number().positive().max(24).optional().describe("Duration in hours (e.g. 0.5). Provide this or time_end."),
+        actual_hours: z.number().positive().max(24).optional().describe("Duration in hours (e.g. 0.5). Provide this or time_end. Ignored by ConnectWise when time_end is given - use hours_deduct to reduce a start-end span."),
+        hours_deduct: z.number().min(0).max(24).optional().describe("Deduct field: hours subtracted from the start-end span, e.g. 3 to log 9 AM-6 PM as 6 hours"),
+        hours_billed: z.number().min(0).max(24).optional().describe("Override billed hours (hoursBilled)"),
+        email_bundled_tickets: z.boolean().default(false).describe("Email bundled tickets"),
         notes: z.string().optional().describe("Time entry notes / work performed"),
         internal_notes: z.string().optional().describe("Internal-only notes"),
         member_id: z.number().int().optional().describe("Member ID to log time for"),
@@ -182,7 +196,10 @@ Work type and work role default to the member's defaults if omitted. Returns the
         chargeToType: a.charge_to_type,
         timeStart: a.time_start,
         timeEnd: a.time_end,
-        actualHours: a.actual_hours,
+        actualHours: a.time_end ? undefined : a.actual_hours,
+        hoursDeduct: a.hours_deduct,
+        hoursBilled: a.hours_billed,
+        emailBundledTicketsFlag: a.email_bundled_tickets,
         notes: a.notes,
         internalNotes: a.internal_notes,
         member: nameRef(a.member_id, a.member_identifier, "identifier"),
@@ -199,7 +216,8 @@ Work type and work role default to the member's defaults if omitted. Returns the
         emailCcFlag: a.email_cc,
       };
       for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
-      const te = await cwPost<TimeEntry>("time/entries", body);
+      let te = await cwPost<TimeEntry>("time/entries", body);
+      if (a.hours_deduct !== undefined && te.timeEnd) te = await applyDeduct(te.id, te.timeEnd, a.hours_deduct);
       return recordResult(te, a.response_format, (x) => `Logged ${hours(x.actualHours)} on ${chargeTo(x)} (time entry #${x.id}).\n\n${timeEntryDetail(x)}`);
     }),
   );
@@ -213,14 +231,26 @@ Work type and work role default to the member's defaults if omitted. Returns the
         timeEntryId: z.number().int().positive().describe("Time entry ID"),
         time_start: z.string().optional().describe("ISO 8601 UTC"),
         time_end: z.string().optional().describe("ISO 8601 UTC"),
-        actual_hours: z.number().positive().max(24).optional(),
+        actual_hours: z.number().positive().max(24).optional().describe("Only for entries with no end time; ConnectWise recalculates hours from start/end/deduct otherwise"),
+        hours_deduct: z.number().min(0).max(24).optional().describe("Deduct field: hours subtracted from the start-end span"),
+        hours_billed: z.number().min(0).max(24).optional().describe("Override billed hours (hoursBilled)"),
         notes: z.string().optional(),
         internal_notes: z.string().optional(),
+        member_id: z.number().int().optional(),
+        member_identifier: z.string().optional(),
         work_type_id: z.number().int().optional(),
         work_type_name: z.string().optional(),
         work_role_id: z.number().int().optional(),
         work_role_name: z.string().optional(),
+        agreement_id: z.number().int().optional(),
         billable_option: z.enum(["Billable", "DoNotBill", "NoCharge", "NoDefault"]).optional(),
+        add_to_discussion: z.boolean().optional(),
+        add_to_internal: z.boolean().optional(),
+        add_to_resolution: z.boolean().optional(),
+        email_resource: z.boolean().optional(),
+        email_contact: z.boolean().optional(),
+        email_cc: z.boolean().optional(),
+        email_bundled_tickets: z.boolean().optional(),
         response_format: responseFormatSchema,
       },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
@@ -230,14 +260,28 @@ Work type and work role default to the member's defaults if omitted. Returns the
         timeStart: a.time_start,
         timeEnd: a.time_end,
         actualHours: a.actual_hours,
+        hoursDeduct: a.hours_deduct,
+        hoursBilled: a.hours_billed,
         notes: a.notes,
         internalNotes: a.internal_notes,
+        member: nameRef(a.member_id, a.member_identifier, "identifier"),
         workType: nameRef(a.work_type_id, a.work_type_name),
         workRole: nameRef(a.work_role_id, a.work_role_name),
+        agreement: a.agreement_id !== undefined ? { id: a.agreement_id } : undefined,
         billableOption: a.billable_option,
+        addToDetailDescriptionFlag: a.add_to_discussion,
+        addToInternalAnalysisFlag: a.add_to_internal,
+        addToResolutionFlag: a.add_to_resolution,
+        emailResourceFlag: a.email_resource,
+        emailContactFlag: a.email_contact,
+        emailCcFlag: a.email_cc,
+        emailBundledTicketsFlag: a.email_bundled_tickets,
       });
       if (!ops.length) return textResult("Error: no fields to update were provided.");
-      const te = await cwPatch<TimeEntry>(`time/entries/${a.timeEntryId}`, ops);
+      let te = await cwPatch<TimeEntry>(`time/entries/${a.timeEntryId}`, ops);
+      if ((a.hours_deduct !== undefined || a.time_start || a.time_end) && te.timeEnd) {
+        te = await applyDeduct(te.id, te.timeEnd, a.hours_deduct ?? te.hoursDeduct ?? 0);
+      }
       return recordResult(te, a.response_format, (x) => `Updated time entry #${x.id}.\n\n${timeEntryDetail(x)}`);
     }),
   );

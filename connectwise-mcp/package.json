@@ -1,7 +1,7 @@
 {
   "name": "connectwise-mcp-server",
-  "version": "1.2.0",
-  "description": "MCP server for ConnectWise Manage (PSA) REST API \u2014 service tickets, time entries, companies, contacts, configurations, scheduling, agreements, projects",
+  "version": "1.3.0",
+  "description": "MCP server for ConnectWise Manage (PSA) REST API — service tickets, time entries, companies, contacts, configurations, scheduling, agreements, projects",
   "type": "module",
   "main": "dist/index.js",
   "bin": {

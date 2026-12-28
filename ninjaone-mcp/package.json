@@ -1,7 +1,7 @@
 {
   "name": "ninjaone-mcp-server",
-  "version": "1.4.0",
-  "description": "MCP server for NinjaOne RMM \u2014 device management, monitoring, alerts, scripting, patch management, organizations, policies, and ticketing",
+  "version": "1.4.1",
+  "description": "MCP server for NinjaOne RMM — device management, monitoring, alerts, scripting, patch management, organizations, policies, and ticketing",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

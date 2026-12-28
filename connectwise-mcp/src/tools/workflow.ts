@@ -33,6 +33,7 @@ import {
 import { ResponseFormat } from "../constants.js";
 import type { BoardStatus, Ticket, TicketNote, TimeEntry } from "../types.js";
 import { ticketLine } from "./service.js";
+import { applyDeduct } from "./time.js";
 
 /* ------------------------------------------------------------------ */
 /* Local types                                                         */
@@ -307,6 +308,7 @@ Ticket-note flags (add_to_*) apply only to the first entry so the note isn't pos
         add_to_discussion: z.boolean().default(false),
         add_to_internal: z.boolean().default(false),
         add_to_resolution: z.boolean().default(false),
+        hours_deduct: z.number().min(0).max(24).optional().describe("Deduct field: hours subtracted from the block (breaks etc.), taken from the earliest entries first, e.g. 9 AM-6 PM with 3 = 6 hours"),
         dry_run: z.boolean().default(false).describe("Preview the split only"),
         response_format: responseFormatSchema,
       },
@@ -331,11 +333,21 @@ Ticket-note flags (add_to_*) apply only to the first entry so the note isn't pos
       const segs = splitAtCutoff(start, end, tz, a.cutoff_hour, a.day_start_hour);
       const ahType = a.after_hours_work_type_name || DEFAULT_AH_WORK_TYPE();
       const member = defaultMember(a.member_identifier);
-      const plan = segs.map((s) => ({
-        ...s,
-        hours: Math.round(((s.end.getTime() - s.start.getTime()) / 36e5) * 100) / 100,
-        workType: s.afterHours ? ahType : a.regular_work_type_name || DEFAULT_REG_WORK_TYPE(),
-      }));
+      let deductLeft = a.hours_deduct ?? 0;
+      const plan = segs
+        .map((s) => {
+          const span = Math.round(((s.end.getTime() - s.start.getTime()) / 36e5) * 100) / 100;
+          const deduct = Math.min(deductLeft, span);
+          deductLeft = Math.round((deductLeft - deduct) * 100) / 100;
+          return {
+            ...s,
+            deduct,
+            hours: Math.round((span - deduct) * 100) / 100,
+            workType: s.afterHours ? ahType : a.regular_work_type_name || DEFAULT_REG_WORK_TYPE(),
+          };
+        })
+        .filter((p) => p.hours > 0);
+      if (!plan.length) return textResult("Error: hours_deduct is as long as the whole block; nothing left to log.");
       const planText = plan
         .map((p, i) => `${i + 1}. ${p.afterHours ? "After Hours" : "Regular"} — ${fmtLocal(p.start, tz)} → ${fmtLocal(p.end, tz)} (${hours(p.hours)}) · work type: ${p.workType ?? "(default)"}`)
         .join("\n");
@@ -365,7 +377,9 @@ Ticket-note flags (add_to_*) apply only to the first entry so the note isn't pos
         };
         for (const k of Object.keys(body)) if (body[k] === undefined) delete body[k];
         try {
-          created.push(await cwPost<TimeEntry>("time/entries", body));
+          let te = await cwPost<TimeEntry>("time/entries", body);
+          if (p.deduct > 0 && te.timeEnd) te = await applyDeduct(te.id, te.timeEnd, p.deduct);
+          created.push(te);
         } catch (e) {
           const done = created.map((c) => `#${c.id}`).join(", ");
           return {

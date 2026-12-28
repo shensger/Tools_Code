@@ -35,7 +35,7 @@ import { registerV14Tools } from "./tools/v14-additions.js";
 
 const server = new McpServer({
   name: "ninjaone-mcp-server",
-  version: "1.4.0",
+  version: "1.4.1",
 });
 
 // Register all tool domains
