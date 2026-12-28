@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "ninjaone-mcp",
   "display_name": "NinjaOne RMM",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Devices, alerts, patching, scripts, policies, organizations and tickets in NinjaOne.",
   "long_description": "Gives Claude access to the NinjaOne RMM public API: device inventory and health, alerts, OS and third-party patching, scripts and actions, custom fields, maintenance windows, policies, organizations and ticketing. Write actions (reboot, run script, apply patches, service control) are marked as such so Claude Desktop asks before running them.",
   "author": {
