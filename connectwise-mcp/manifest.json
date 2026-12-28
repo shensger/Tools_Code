@@ -3,7 +3,7 @@
   "manifest_version": "0.3",
   "name": "connectwise-manage-mcp",
   "display_name": "ConnectWise Manage (PSA)",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Tickets, notes, time entries, companies, contacts, configurations, schedules, agreements and projects.",
   "long_description": "Gives Claude access to the ConnectWise Manage REST API: search and work service tickets, log time (with an optional after-hours split), look up companies, contacts and configurations, manage dispatch schedules, and read agreements and projects.",
   "author": {
