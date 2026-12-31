@@ -11,6 +11,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--data', required=True); p.add_argument('--name', required=True)
 p.add_argument('--site', required=True); p.add_argument('--tenant', required=True)
 p.add_argument('--role', default='Core Switch'); p.add_argument('--mgmt-ip', required=True)
+p.add_argument('--chassis', action='append', default=[], metavar='MAC=NETBOX_NAME', help='tell apart HA units that share a hostname in LLDP; repeatable')
 p.add_argument('--url', default='https://netbox.example.com')
 p.add_argument('--ca', default='/opt/netbox-docker/proxy/certs/netbox.crt')
 p.add_argument('--token-file', default='/root/netbox-api-token')
@@ -94,10 +95,11 @@ for l in read('if-config'):
 
 optic, parts, fpc = {}, [], None
 for l in read('chassis'):
-    if m := re.match(r'FPC (\d+)', l): fpc = int(m[1])
+    if m := re.match(r'FPC (\d+)', l): fpc, pic = int(m[1]), 0
+    if m := re.match(r'\s+PIC (\d+)', l): pic = int(m[1])
     if fpc is None: continue
     if m := re.match(r'\s+Xcvr (\d+)\s+(?:.*\s)?(\S+)\s+(\S+)\s+(\S+)\s*$', l):
-        optic[(fpc, int(m[1]))] = m[4]; parts.append((fpc, f'Xcvr {fpc}/0/{m[1]}', m[2], m[3], m[4]))
+        optic[(fpc, pic, int(m[1]))] = m[4]; parts.append((fpc, f'Xcvr {fpc}/{pic}/{m[1]}', m[2], m[3], m[4]))
     if m := re.match(r'\s+(Power Supply \d+)\s+(?:REV \d+\s+)?(\S+)\s+(\S+)\s+(.+?)\s*$', l):
         parts.append((fpc, m[1], m[2], m[3], m[4]))
 link = {}
@@ -105,25 +107,28 @@ for l in read('terse'):
     c = l.split()
     if len(c) >= 3 and c[1] in ('up', 'down') and '.' not in c[0]: link[c[0]] = (c[1], c[2])
 
+# front-panel layout: (interface prefix, PIC, port count)
+LAYOUT = {'QFX5200-32C-32Q': [('et', 0, 32)], 'EX3400-48T': [('ge', 0, 48), ('et', 1, 2), ('xe', 2, 4)]}
+if model not in LAYOUT: sys.exit(f'{model}: port layout not mapped yet; add it to LAYOUT first')
 ports = {}
-for f in members:
-    for n in range(32):
-        et = f'et-{f}/0/{n}'
-        kids = sorted(k for k in set(ifs) | set(link) if k.startswith(f'xe-{f}/0/{n}:'))
+for f, pre, pc, n in [(f, pre, pc, n) for f in members for pre, pc, cnt in LAYOUT[model] for n in range(cnt)]:
+        et = f'{pre}-{f}/{pc}/{n}'
+        kids = sorted(k for k in set(ifs) | set(link) if k.startswith(f'xe-{f}/{pc}/{n}:'))
         live = [k for k in kids if k in link]
         # Factory templates configure both forms; trust channels only when they are configured AND running
         use = kids if kids and (any(k in ifs for k in live) or (et not in ifs and et not in link)) else [et]
         if use == [et] and live: print('RUNNING CHANNELIZED BUT CONFIGURED AS ONE PORT:', et, {k: link[k] for k in live})
-        for k in use: ports[k] = (f, n)
+        for k in use: ports[k] = (f, pc, n)
 vcp, cur = set(), None
 for l in read('vc'):
     if m := re.match(r'(\d+) \(FPC', l): cur = int(m[1])
-    if cur is not None and (m := re.search(r'vcp-255/0/(\d+)\s*$', l)): vcp.add((cur, int(m[1])))
+    if cur is not None and (m := re.search(r'vcp-255/(\d+)/(\d+)\s*$', l)): vcp.add((cur, int(m[1]), int(m[2])))
 def itype(n):
     if n.startswith('ae'): return 'lag'
     if n.startswith(('irb', 'vme')): return 'virtual'
+    if n.startswith('ge-'): return '1000base-t'
     if n.startswith('xe-'): return '10gbase-x-sfpp'
-    return '100gbase-x-qsfp28' if '100G' in optic.get(ports[n], '100G') else '40gbase-x-qsfpp'
+    return '100gbase-x-qsfp28' if '100G' in optic.get(ports[n], '100G' if model.startswith('QFX5200') else '40G') else '40gbase-x-qsfpp'
 
 # ---- write or preview ----
 mf = ensure('manufacturer', 'dcim/manufacturers/', {'slug': 'juniper'}, {'name': 'Juniper', 'slug': 'juniper'})['id']
@@ -155,7 +160,7 @@ def put(n, f):
         else: b.update(mode='access', untagged_vlan=V[min(d['v'])])
     I[n] = ensure('interface', 'dcim/interfaces/', {'device_id': dev[f], 'name': n}, b)['id']
 for n in aes + svis + (['vme'] if 'vme' in ifs else []): put(n, master)
-for n, (f, _) in ports.items(): put(n, f)
+for n, (f, *_) in ports.items(): put(n, f)
 prim = None
 l3 = {d['l3-interface']: vid[x] for x, d in vl.items() if 'l3-interface' in d and x in vid}
 for n in svis + [x for x in ifs if x in I and ifs[x]['ip'] and not x.startswith('irb.')]:
@@ -163,18 +168,19 @@ for n in svis + [x for x in ifs if x in I and ifs[x]['ip'] and not x.startswith(
         net = str(ipaddress.ip_interface(ip).network)
         pd = {'prefix': net, 'status': 'active', 'tenant': tn, 'scope_type': 'dcim.site', 'scope_id': st}
         if n in l3: pd['vlan'] = V[l3[n]]
-        ensure('prefix', 'ipam/prefixes/', {'prefix': net}, pd)
-        o = ensure('IP address', 'ipam/ip-addresses/', {'address': ip}, {'address': ip, 'status': 'active', 'tenant': tn, 'assigned_object_type': 'dcim.interface', 'assigned_object_id': I[n]})
+        ensure('prefix', 'ipam/prefixes/', {'prefix': net, 'vrf_id': 'null'}, pd)
+        o = ensure('IP address', 'ipam/ip-addresses/', {'address': ip, 'vrf_id': 'null'}, {'address': ip, 'status': 'active', 'tenant': tn, 'assigned_object_type': 'dcim.interface', 'assigned_object_id': I[n]})
         if ip.split('/')[0] == a.mgmt_ip: prim = o['id']
 if a.apply and prim: api('PATCH', f'dcim/devices/{dev[master]}/', {'primary_ip4': prim})
 for f, nm, pn, sn, ds in parts:
     ensure('optic/power supply', 'dcim/inventory-items/', {'device_id': dev[f], 'name': nm}, {'device': dev[f], 'name': nm, 'part_id': pn, 'serial': sn, 'description': ds, 'discovered': True})
 
 # ---- cables: only LLDP neighbors whose device and port already exist in NetBox ----
+chassis = {k.lower(): v for k, v in (x.split('=', 1) for x in a.chassis)}
 for l in read('lldp'):
     c = l.split()
     if len(c) != 5 or c[0] not in I: continue
-    here, rport, rname = c[0], c[3], c[4]
+    here, rport, rname = c[0], c[3], chassis.get(c[2].lower(), c[4])
     rd = api('GET', 'dcim/devices/?' + urllib.parse.urlencode({'name': rname}))['results']
     if not rd and re.fullmatch(r'[\d.]+', rname):
         rd = [x for x in api('GET', 'dcim/devices/?limit=1000')['results'] if (x.get('primary_ip4') or {}).get('address', '').split('/')[0] == rname]
