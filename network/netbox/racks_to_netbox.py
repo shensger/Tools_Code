@@ -4,7 +4,7 @@
 Preview by default; writes only with --apply. Never deletes. Network gear already in NetBox is matched by
 serial number and only gets a rack position. Row format:
 rack|lowest U|height|brand|name|model|serial|ip|switch ip|port 1|port 2|ILO ip|ILO switch port|description
-Extra lines: @link|dev A|port|type|switch ip|port   @if|dev|name|type|ip   @ipon|dev|interface   @vc|name|dev...|   @offline|dev
+Extra lines: @link|dev A|port|type|switch ip|port   @if|dev|name|type|ip   @ipon|dev|interface   @vc|name|dev...|   @offline|dev   @role|dev|role name (an ip may carry its own /mask)
 """
 import argparse, collections, json, re, ssl, sys, urllib.error, urllib.parse, urllib.request
 p = argparse.ArgumentParser()
@@ -42,7 +42,7 @@ slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 rows, extra = [], []
 for l in open(a.data, encoding='utf-8').read().splitlines():
     (extra if l.startswith('@') else rows).append(l.split('|'))
-offline = {x[1] for x in extra if x[0] == '@offline'}; ipon = {x[1]: x[2] for x in extra if x[0] == '@ipon'}
+offline = {x[1] for x in extra if x[0] == '@offline'}; ipon = {x[1]: x[2] for x in extra if x[0] == '@ipon'}; roles = {x[1]: x[2] for x in extra if x[0] == '@role'}
 st = get('dcim/sites/', slug=slug(a.site))[0]['id']; tn = get('tenancy/tenants/', slug=slug(a.tenant))[0]['id']
 MF = {'YB': 'Yellowbrick', 'supermicro': 'Supermicro', 'raritan': 'Raritan'}
 MODEL = {'QFX5200-32C': 'QFX5200-32C-32Q', 'FG-201F': 'FortiGate-201F', '1029U-TN10RT': 'SYS-1029U-TN10RT'}
@@ -70,7 +70,7 @@ def swport(ip, port):
     r = [x for x in get('dcim/interfaces/', name=port, **q) if x['name'] == port]
     return r[0] if len(r) == 1 else None
 def addr(ip, iface, dns='', role=None, desc=''):
-    full = f'{ip}/{a.mask}'; ex = get('ipam/ip-addresses/', address=full, vrf_id='null')
+    full = ip if '/' in ip else f'{ip}/{a.mask}'; ex = get('ipam/ip-addresses/', address=full, vrf_id='null')
     if ex and ex[0].get('assigned_object_id') and ex[0]['assigned_object_id'] != iface:
         notes.append(f'IP CONFLICT (left alone): {full} already on {ex[0]["assigned_object"]["display"]}'); return None
     b = {'address': full, 'status': 'active', 'tenant': tn, 'assigned_object_type': 'dcim.interface', 'assigned_object_id': iface, 'description': desc}
@@ -104,7 +104,7 @@ for rack, lo, h, brand, name, model, sn, ip, sw, p1, p2, ilo, iloport, desc in r
     m = MODEL.get(model, model) or (f'Yellowbrick chassis {h}U' if brand == 'YB' else f'JBOD {h}U' if 'JBOD' in name else f'Server {h}U' if mfn == 'Supermicro' else f'Appliance {h}U') + ' (model not recorded)'
     ms = slug(m if brand == 'Fortinet' else f'{mfn}-{m}')
     dt = once(('dt', ms), lambda: ensure('device type', 'dcim/device-types/', {'slug': ms}, {'manufacturer': mf, 'model': m, 'slug': ms, 'u_height': h}))
-    rn = role_of(brand, name, desc); ro = once(('role', rn), lambda: ensure('device role', 'dcim/device-roles/', {'slug': slug(rn)}, {'name': rn, 'slug': slug(rn)}))
+    rn = roles.get(name) or role_of(brand, name, desc); ro = once(('role', rn), lambda: ensure('device role', 'dcim/device-roles/', {'slug': slug(rn)}, {'name': rn, 'slug': slug(rn)}))
     di = ensure('device', 'dcim/devices/', {'name': name, 'site_id': st}, {'name': name, 'device_type': dt, 'role': ro, 'serial': sn, 'site': st, 'tenant': tn, 'status': 'offline' if name in offline else 'active', 'description': desc, **place})['id']
     dev[name] = di; prim = oob = None
     if ilo or iloport:
