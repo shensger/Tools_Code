@@ -10,6 +10,7 @@ p.add_argument('--data', required=True); p.add_argument('--site', required=True)
 p.add_argument('--role', default='Firewall'); p.add_argument('--mgmt-ip', required=True)
 p.add_argument('--peer-lldp', help='Junos "show lldp neighbors" of the attached switch, used to cable the HA secondary')
 p.add_argument('--peer-name', help='NetBox name of that switch')
+p.add_argument('--chassis', action='append', default=[], metavar='MAC=NETBOX_NAME', help='tell apart HA units that share a hostname in LLDP; repeatable')
 p.add_argument('--url', default='https://netbox.example.com')
 p.add_argument('--ca', default='/opt/netbox-docker/proxy/certs/netbox.crt')
 p.add_argument('--token-file', default='/root/netbox-api-token')
@@ -47,7 +48,7 @@ slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 st_txt, ha_txt = '\n'.join(read('status')), '\n'.join(read('ha'))
 model, fos = re.search(r'Version: (FortiGate-\S+) v([\d.]+)', st_txt).groups()
 host = re.search(r'Hostname: (\S+)', st_txt)[1]; serial = re.search(r'Serial-Number: (\S+)', st_txt)[1]
-sec = re.search(r'^Secondary\s*:\s*\S+,\s*(\S+?),', ha_txt, re.M)
+sec = re.search(r'^Secondary: (\w+), HA operating', ha_txt, re.M)
 units = [(host, serial, 'HA primary (active-passive)' if sec else '')] + ([(host + '-secondary', sec[1], 'HA secondary (active-passive)')] if sec else [])
 
 cfg, cur, sub = collections.OrderedDict(), None, False
@@ -121,8 +122,9 @@ def peer_port(name, port):
     r = [x for x in api('GET', 'dcim/interfaces/?' + urllib.parse.urlencode(q))['results'] if x['name'] == port]
     return r[0] if len(r) == 1 else None
 want, skipped = [], collections.Counter()
+chassis = {k.lower(): v for k, v in (x.split('=', 1) for x in a.chassis)}
 for l in read('lldp'):
-    if m := re.search(r"port '(.+?)' .*port '(.+?)' system '(.+?)'", l): want.append((0, m[1], m[3], m[2]))
+    if m := re.search(r"port '(.+?)' .*chassis (\S+) port '(.+?)' system '(.+?)'", l): want.append((0, m[1], chassis.get(m[2].lower(), m[4]), m[3]))
 if a.peer_lldp and sec:
     mine = {w[3] for w in want}
     for l in lines(a.peer_lldp):
