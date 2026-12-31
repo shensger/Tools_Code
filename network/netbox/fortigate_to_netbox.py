@@ -10,6 +10,8 @@ p.add_argument('--data', required=True); p.add_argument('--site', required=True)
 p.add_argument('--role', default='Firewall'); p.add_argument('--mgmt-ip', required=True)
 p.add_argument('--peer-lldp', help='Junos "show lldp neighbors" of the attached switch, used to cable the HA secondary')
 p.add_argument('--peer-name', help='NetBox name of that switch')
+p.add_argument('--name', help='NetBox name, when the hostname is not a useful one')
+p.add_argument('--skip-ip', action='append', default=[], help='ignore this address, e.g. a factory default; repeatable')
 p.add_argument('--chassis', action='append', default=[], metavar='MAC=NETBOX_NAME', help='tell apart HA units that share a hostname in LLDP; repeatable')
 p.add_argument('--url', default='https://netbox.example.com')
 p.add_argument('--ca', default='/opt/netbox-docker/proxy/certs/netbox.crt')
@@ -48,27 +50,30 @@ slug = lambda s: re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 st_txt, ha_txt = '\n'.join(read('status')), '\n'.join(read('ha'))
 model, fos = re.search(r'Version: (FortiGate-\S+) v([\d.]+)', st_txt).groups()
 host = re.search(r'Hostname: (\S+)', st_txt)[1]; serial = re.search(r'Serial-Number: (\S+)', st_txt)[1]
+real, host = host, a.name or host
 sec = re.search(r'^Secondary: (\w+), HA operating', ha_txt, re.M)
 units = [(host, serial, 'HA primary (active-passive)' if sec else '')] + ([(host + '-secondary', sec[1], 'HA secondary (active-passive)')] if sec else [])
 
+if real != host: units = [(n, s, (d + ', ' if d else '') + f'hostname {real}') if n == host else (n, s, d) for n, s, d in units]
 cfg, cur, sub = collections.OrderedDict(), None, False
 for l in read('if-config'):
     ind, s = len(l) - len(l.lstrip()), l.strip()
     if ind == 4 and (m := re.match(r'edit "?(.+?)"?$', s)): cur = cfg.setdefault(m[1], {'ip': [], 'member': []}); continue
     if cur is None: continue
     if m := re.match(r'set ip (\S+) (\S+)$', s):
-        if m[1] != '0.0.0.0': cur['ip'].append(str(ipaddress.ip_interface(f'{m[1]}/{m[2]}')))
+        if m[1] != '0.0.0.0' and m[1] not in a.skip_ip: cur['ip'].append(str(ipaddress.ip_interface(f'{m[1]}/{m[2]}')))
     elif m := re.match(r'set member (.+)$', s): cur['member'] = re.findall(r'"(.+?)"', m[1])
     elif ind == 8 and (m := re.match(r'set (type|alias|description|status|interface|vlanid|vrf|mtu) "?(.*?)"?$', s)): cur[m[1]] = m[2]
-cfg = collections.OrderedDict((n, d) for n, d in cfg.items() if d.get('type') != 'tunnel' and n != 'modem')
+cfg = collections.OrderedDict((n, d) for n, d in cfg.items() if (d.get('type') != 'tunnel' or 'interface' in d) and n != 'modem' and not n.startswith('npu'))
 lag_of = {m: n for n, d in cfg.items() if d.get('type') == 'aggregate' for m in d['member']}
 def itype(n, d):
     if d.get('type') == 'aggregate': return 'lag'
     if d.get('type') != 'physical': return 'virtual'
     if re.fullmatch(r'x\d+', n): return '10gbase-x-sfpp'
     m = re.fullmatch(r'port(\d+)', n)
+    if model.endswith('-500E'): return '1000base-t' if n in ('ha', 'mgmt') or (m and int(m[1]) <= 8) else '1000base-x-sfp'
     return '1000base-x-sfp' if m and 17 <= int(m[1]) <= 24 else '1000base-t'   # 200F/201F port layout
-if not re.search(r'-20[01]F$', model): sys.exit(f'{model}: port types are only mapped for the 200F/201F; add this model first')
+if not re.search(r'-(20[01]F|500E)$', model): sys.exit(f'{model}: port types are only mapped for the 200F, 201F and 500E; add this model first')
 
 mf = ensure('manufacturer', 'dcim/manufacturers/', {'slug': 'fortinet'}, {'name': 'Fortinet', 'slug': 'fortinet'})['id']
 dt = ensure('device type', 'dcim/device-types/', {'slug': slug(model)}, {'manufacturer': mf, 'model': model, 'slug': slug(model), 'u_height': 1})['id']

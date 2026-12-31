@@ -108,7 +108,7 @@ for l in read('terse'):
     if len(c) >= 3 and c[1] in ('up', 'down') and '.' not in c[0]: link[c[0]] = (c[1], c[2])
 
 # front-panel layout: (interface prefix, PIC, port count)
-LAYOUT = {'QFX5200-32C-32Q': [('et', 0, 32)], 'EX3400-48T': [('ge', 0, 48), ('et', 1, 2), ('xe', 2, 4)]}
+LAYOUT = {'QFX5200-32C-32Q': [('et', 0, 32)], 'EX3400-48T': [('ge', 0, 48), ('et', 1, 2), ('xe', 2, 4)], 'EX2300-48P': [('ge', 0, 48), ('xe', 1, 4)]}
 if model not in LAYOUT: sys.exit(f'{model}: port layout not mapped yet; add it to LAYOUT first')
 ports = {}
 for f, pre, pc, n in [(f, pre, pc, n) for f in members for pre, pc, cnt in LAYOUT[model] for n in range(cnt)]:
