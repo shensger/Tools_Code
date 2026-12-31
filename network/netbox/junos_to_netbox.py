@@ -108,13 +108,18 @@ for l in read('terse'):
     if len(c) >= 3 and c[1] in ('up', 'down') and '.' not in c[0]: link[c[0]] = (c[1], c[2])
 
 # front-panel layout: (interface prefix, PIC, port count)
-LAYOUT = {'QFX5200-32C-32Q': [('et', 0, 32)], 'EX3400-48T': [('ge', 0, 48), ('et', 1, 2), ('xe', 2, 4)], 'EX2300-48P': [('ge', 0, 48), ('xe', 1, 4)]}
+LAYOUT = {'QFX5200-32C-32Q': [('et', 0, 32)], 'EX3400-48T': [('ge', 0, 48), ('et', 1, 2), ('xe', 2, 4)], 'EX2300-48P': [('ge', 0, 48), ('xe', 1, 4)],
+    'QFX5200-48Y': [('xe', 0, 48), ('et', 0, 6, 48)], 'QFX5120-32C': [('et', 0, 32), ('xe', 0, 2, 32)]}  # optional 4th value: first port number
 if model not in LAYOUT: sys.exit(f'{model}: port layout not mapped yet; add it to LAYOUT first')
 ports = {}
-for f, pre, pc, n in [(f, pre, pc, n) for f in members for pre, pc, cnt in LAYOUT[model] for n in range(cnt)]:
+for f, pre, pc, n in [(f, x[0], x[1], n) for f in members for x in LAYOUT[model] for n in range(*((x[3], x[3] + x[2]) if len(x) > 3 else (x[2],)))]:
         et = f'{pre}-{f}/{pc}/{n}'
-        kids = sorted(k for k in set(ifs) | set(link) if k.startswith(f'xe-{f}/{pc}/{n}:'))
+        kids = sorted(k for k in set(ifs) | set(link) if re.match(rf'(et|xe)-{f}/{pc}/{n}:', k))
         live = [k for k in kids if k in link]
+        kids = [k for k in kids if k[:2] == (live[0] if live else 'xe')[:2]]  # 25G channels are et-, 10G channels are xe-
+        if pre != 'ge' and et not in link:  # the same port is et- or xe- depending on its speed
+            alt = ('xe' if pre == 'et' else 'et') + et[2:]
+            if alt in link or (model.endswith('-48Y') and alt in ifs and et not in ifs and not kids): et = alt
         # Factory templates configure both forms; trust channels only when they are configured AND running
         use = kids if kids and (any(k in ifs for k in live) or (et not in ifs and et not in link)) else [et]
         if use == [et] and live: print('RUNNING CHANNELIZED BUT CONFIGURED AS ONE PORT:', et, {k: link[k] for k in live})
@@ -128,7 +133,8 @@ def itype(n):
     if n.startswith(('irb', 'vme')): return 'virtual'
     if n.startswith('ge-'): return '1000base-t'
     if n.startswith('xe-'): return '10gbase-x-sfpp'
-    return '100gbase-x-qsfp28' if '100G' in optic.get(ports[n], '100G' if model.startswith('QFX5200') else '40G') else '40gbase-x-qsfpp'
+    if ':' in n or (model.endswith('-48Y') and ports[n][2] < 48): return '25gbase-x-sfp28'
+    return '100gbase-x-qsfp28' if '100G' in optic.get(ports[n], '100G' if model.startswith(('QFX5200', 'QFX5120')) else '40G') else '40gbase-x-qsfpp'
 
 # ---- write or preview ----
 mf = ensure('manufacturer', 'dcim/manufacturers/', {'slug': 'juniper'}, {'name': 'Juniper', 'slug': 'juniper'})['id']
@@ -145,14 +151,19 @@ for f, (sn, r) in members.items():
         'serial': sn, 'site': st, 'tenant': tn, 'status': 'active', 'virtual_chassis': vc, 'vc_position': f})['id']
 if a.apply: api('PATCH', f'dcim/virtual-chassis/{vc}/', {'master': dev[master]})
 vg = ensure('VLAN group', 'ipam/vlan-groups/', {'slug': slug(a.site)}, {'name': a.site, 'slug': slug(a.site), 'scope_type': 'dcim.site', 'scope_id': st})['id']
-V = {i: ensure('VLAN', 'ipam/vlans/', {'group_id': vg, 'vid': i}, {'vid': i, 'name': n, 'group': vg, 'tenant': tn, 'status': 'active'}, keep=('name',))['id'] for n, i in sorted(vid.items(), key=lambda x: x[1])}
+taken = {x['name']: x['vid'] for x in (api('GET', f'ipam/vlans/?group_id={vg}&limit=1000')['results'] if vg else [])}
+def vname(n, i):  # names must be unique in a group
+    if taken.setdefault(n, i) == i: return n
+    print(f'VLAN NAME {n} already used for VLAN {taken[n]}; VLAN {i} named {n}-{i} if new'); return f'{n}-{i}'
+V = {i: ensure('VLAN', 'ipam/vlans/', {'group_id': vg, 'vid': i}, {'vid': i, 'name': vname(n, i), 'group': vg, 'tenant': tn, 'status': 'active'}, keep=('name',))['id'] for n, i in sorted(vid.items(), key=lambda x: x[1])}
 aes = sorted((n for n in ifs if n.startswith('ae')), key=lambda s: int(s[2:]))
 svis = [n for n in ifs if n.startswith('irb.')]
 I = {}
 def put(n, f):
     d = ifs.get(n, {'v': set(), 'ip': []})
     b = {'device': dev[f], 'name': n, 'type': itype(n), 'enabled': not d.get('off', False), 'description': d.get('desc', ''), 'mtu': d.get('mtu'), 'mgmt_only': n == 'vme'}
-    if 'lag' in d: b['lag'] = I[d['lag']]
+    if d.get('lag') in I: b['lag'] = I[d['lag']]
+    elif 'lag' in d: print('LAG NOT CONFIGURED:', n, '->', d['lag'])
     if d['v'] and ports.get(n) not in vcp:  # stacking ports carry no VLANs
         if d.get('mode') == 'trunk':
             nat = d.get('native')
