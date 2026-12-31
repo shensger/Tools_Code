@@ -40,7 +40,7 @@ def norm(v):
     return v
 
 new, changed, same = collections.Counter(), [], collections.Counter()
-def ensure(kind, path, lookup, data):
+def ensure(kind, path, lookup, data, keep=()):  # keep: fields set on create, never overwritten
     found = []
     if None not in lookup.values():
         found = api('GET', path + '?' + urllib.parse.urlencode(lookup))['results']
@@ -49,7 +49,7 @@ def ensure(kind, path, lookup, data):
         new[kind] += 1
         return api('POST', path, data) if a.apply else {'id': None}
     o = found[0]
-    diff = {k: v for k, v in data.items() if norm(o.get(k)) != norm(v)}
+    diff = {k: v for k, v in data.items() if k not in keep and norm(o.get(k)) != norm(v)}
     if diff:
         changed.append(f"{kind} {o.get('display')}: " + ', '.join(f'{k}: {norm(o.get(k))} -> {v}' for k, v in diff.items()))
         if a.apply: o = api('PATCH', f"{path}{o['id']}/", diff)
@@ -145,7 +145,7 @@ for f, (sn, r) in members.items():
         'serial': sn, 'site': st, 'tenant': tn, 'status': 'active', 'virtual_chassis': vc, 'vc_position': f})['id']
 if a.apply: api('PATCH', f'dcim/virtual-chassis/{vc}/', {'master': dev[master]})
 vg = ensure('VLAN group', 'ipam/vlan-groups/', {'slug': slug(a.site)}, {'name': a.site, 'slug': slug(a.site), 'scope_type': 'dcim.site', 'scope_id': st})['id']
-V = {i: ensure('VLAN', 'ipam/vlans/', {'group_id': vg, 'vid': i}, {'vid': i, 'name': n, 'group': vg, 'tenant': tn, 'status': 'active'})['id'] for n, i in sorted(vid.items(), key=lambda x: x[1])}
+V = {i: ensure('VLAN', 'ipam/vlans/', {'group_id': vg, 'vid': i}, {'vid': i, 'name': n, 'group': vg, 'tenant': tn, 'status': 'active'}, keep=('name',))['id'] for n, i in sorted(vid.items(), key=lambda x: x[1])}
 aes = sorted((n for n in ifs if n.startswith('ae')), key=lambda s: int(s[2:]))
 svis = [n for n in ifs if n.startswith('irb.')]
 I = {}
